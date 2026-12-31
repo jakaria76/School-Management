@@ -8,6 +8,7 @@ import { SchoolLogin } from "@/components/login/school-login";
 import { getT, shownSchool } from "@/lib/i18n/server";
 import { getSchool } from "@/lib/schools";
 import { LangButton } from "@/components/lang-button";
+import { company } from "@/lib/site";
 
 type Props = { params: Promise<{ school: string }> };
 
@@ -20,8 +21,8 @@ export default async function LoginPage({ params }: Props) {
   const t = await getT();
   const school = await shownSchool((await params).school);
   if (!school) notFound();
-  // The panels do not exist on the live site until there is a database, so neither does this form.
-  const open = process.env.NODE_ENV !== "production";
+  // The panels and this form are open only while the site is a demo (lib/site.ts).
+  const open = company.demo;
   return (
     <div className="grid min-h-dvh bg-white lg:grid-cols-2">
       <aside className="relative isolate hidden flex-col justify-end overflow-hidden bg-brand-deep p-12 text-white lg:flex xl:p-16">

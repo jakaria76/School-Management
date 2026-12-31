@@ -9,7 +9,7 @@ export const company = {
   phone: "০১৭০০-০০০০০০",
   phoneHref: "+8801700000000",
   email: "info@example.com",
-  demo: true, // the listed institutions are samples; also keeps the page out of search results
+  demo: true, // sample institutions, the panels open to anyone with the demo password, no search results. Set to false before real records are kept.
 };
 
 /** What anyone may see about an institution. Bills, heads' numbers and the like stay in the admin. */

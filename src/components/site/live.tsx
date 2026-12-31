@@ -13,7 +13,7 @@ import { useT } from "@/lib/i18n/provider";
 function useLive(initial: PublicData) {
   const [data, setData] = useState(initial);
   useEffect(() => {
-    if (process.env.NODE_ENV === "production") return;
+    if (!company.demo) return;
     let stop = () => {};
     let gone = false;
     Promise.all([import("@/lib/admin/store"), import("@/lib/public-data")]).then(([{ readAdmin, ADMIN_KEY }, { publicData }]) => {
