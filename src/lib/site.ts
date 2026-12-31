@@ -1,0 +1,70 @@
+// The software's own website. Change the company's details here only.
+// Client components import this file, so nothing from the admin records belongs in it.
+
+import type { InstitutionType, Status } from "@/lib/admin/data";
+
+export const company = {
+  name: "বিদ্যাসেতু", // temporary, until the real name is chosen
+  tagline: "শিক্ষাপ্রতিষ্ঠানের সফটওয়্যার",
+  phone: "০১৭০০-০০০০০০",
+  phoneHref: "+8801700000000",
+  email: "info@example.com",
+  demo: true, // the listed institutions are samples; also keeps the page out of search results
+};
+
+/** What anyone may see about an institution. Bills, heads' numbers and the like stay in the admin. */
+export type Listed = {
+  slug: string;
+  name: string;
+  type: InstitutionType;
+  typeLabel: string;
+  address: string;
+  branches: string[];
+  students: number;
+  website: boolean;
+  theme: { brand: string; accent: string };
+};
+export type PublicPlan = { id: string; name: string; price: number; studentLimit: number | null; features: string[] };
+export type PublicData = { institutions: Listed[]; plans: PublicPlan[]; features: { id: string; label: string; madrasaOnly: boolean }[] };
+export const LISTED_STATUSES: Status[] = ["active", "trial"];
+
+export const bn = (n: number) => n.toLocaleString("bn-BD");
+
+export const KINDS = {
+  school: {
+    label: "স্কুল", title: "আপনার স্কুল", brand: "#17386b", accent: "#f5b83d", site: "demo-school",
+    text: "ওয়েবসাইট, হাজিরা, ফি, পরীক্ষার ফল, হোমওয়ার্ক ও নোটিশ, সব এক সফটওয়্যারে। প্রধান শিক্ষক, শিক্ষক ও শিক্ষার্থী প্রত্যেকের আলাদা প্যানেল।",
+    head: "কতজন এসেছে, কত ফি উঠেছে, কোন শিক্ষক ছুটি চেয়েছেন, এক পাতায় দেখেন। শিক্ষকের দেওয়া নম্বর অনুমোদন করলে তবেই ফল প্রকাশ হয়।",
+    teacher: "মোবাইল থেকেই ক্লাসের হাজিরা নেন, নম্বর দেন, হোমওয়ার্ক লেখেন ও ছুটির আবেদন দেখেন।",
+    student: "রুটিন, হোমওয়ার্ক, ফল, উপস্থিতি আর বাকি ফি, শিক্ষার্থী ও অভিভাবক নিজেরাই দেখে নেন।",
+  },
+  kindergarten: {
+    label: "কিন্ডারগার্টেন", title: "আপনার কিন্ডারগার্টেন", brand: "#0b665b", accent: "#ffa877", site: "demo-kindergarten",
+    text: "ওয়েবসাইট, হাজিরা, ফি, বাড়ির কাজ ও নোটিশ, সব এক সফটওয়্যারে। ছোটদের জন্য নম্বর নেই, আছে শিশু কেমন করছে তার মূল্যায়ন।",
+    head: "আজ কতজন শিশু এসেছে, কার ফি বাকি, কোন শিক্ষক ছুটি চেয়েছেন, অধ্যক্ষ এক পাতায় দেখেন।",
+    teacher: "শ্রেণি শিক্ষক মোবাইল থেকেই নিজের শ্রেণির হাজিরা নেন, বাড়ির কাজ লেখেন ও ছুটির আবেদন দেখেন।",
+    student: "শিশু কোন কাজ কতটা পারছে, কবে এসেছে, কত ফি বাকি, অভিভাবক ঘরে বসে দেখেন।",
+  },
+  madrasa: {
+    label: "মাদ্রাসা", title: "আপনার মাদ্রাসা", brand: "#1d5427", accent: "#e3b34c", site: "darul-ilm",
+    text: "ওয়েবসাইট, হাজিরা, ফি, ফল ও নোটিশের সঙ্গে হিফজের সবক আর দান-তহবিলের হিসাব, সব এক সফটওয়্যারে।",
+    head: "উপস্থিতি, ফি, আবাসিক ছাত্র, হিফজের অগ্রগতি ও যাকাত-দানের হিসাব মুহতামিম এক পাতায় দেখেন।",
+    teacher: "উস্তাদ মোবাইল থেকেই হাজিরা নেন আর প্রতিদিনের সবক, সবকী ও আমুখতা লিখে রাখেন।",
+    student: "কত পারা মুখস্থ হলো, আজকের সবক কেমন হলো, কত ফি বাকি, ছাত্র ও অভিভাবক দেখে নেন।",
+  },
+} as const;
+export type Kind = keyof typeof KINDS;
+
+export const steps = [
+  { title: "আমাদের জানান", text: "প্রতিষ্ঠানের নাম, ধরন ও ব্রাঞ্চের সংখ্যা জানিয়ে ডেমো চান।" },
+  { title: "আমরা সাজিয়ে দিই", text: "আপনার নাম, লোগোর রং ও ঠিকানা দিয়ে ওয়েবসাইট ও প্যানেল তৈরি করি।" },
+  { title: "প্রধান কাজ শুরু করেন", text: "শিক্ষক ও শিক্ষার্থী যোগ করলেই হাজিরা, ফি ও ফলের কাজ চালু।" },
+];
+
+export const faq = [
+  { q: "আমাদের তথ্য কি অন্য প্রতিষ্ঠান দেখতে পাবে?", a: "না। প্রতিটি প্রতিষ্ঠানের তথ্য আলাদা। একই প্রতিষ্ঠানের এক ব্রাঞ্চের তথ্যও আরেক ব্রাঞ্চে যায় না।" },
+  { q: "পরে নতুন ব্রাঞ্চ খুলতে পারব?", a: "পারবেন। মূল ব্রাঞ্চের প্রধান নিজের প্যানেল থেকেই নতুন ব্রাঞ্চ খোলেন। প্রতিটি ব্রাঞ্চের জন্য প্যাকেজের মাসিক মূল্য আলাদা করে যোগ হয়।" },
+  { q: "কম্পিউটার ছাড়া চালানো যাবে?", a: "যাবে। সব পাতা মোবাইল, ট্যাব ও কম্পিউটারে চলে, আলাদা অ্যাপ নামাতে হয় না।" },
+  { q: "কলেজ বা কোচিং সেন্টারে ব্যবহার করা যাবে?", a: "কলেজ, কোচিং ও ট্রেনিং সেন্টারের জন্য কী কী লাগবে তা জানতে আমাদের সঙ্গে কথা বলুন। স্কুল, কিন্ডারগার্টেন ও মাদ্রাসার নকশা এখনই দেখতে পারেন।" },
+  { q: "আমাদের শিক্ষকেরা কোথা থেকে ঢুকবেন?", a: "নিজের প্রতিষ্ঠানের ওয়েবসাইটের লগইন বোতাম থেকে। প্রতিটি প্রতিষ্ঠানের নিজস্ব ঠিকানা থাকে।" },
+];

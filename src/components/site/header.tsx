@@ -1,0 +1,47 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
+import { Crest } from "@/components/crest";
+import { company } from "@/lib/site";
+import { useT } from "@/lib/i18n/provider";
+import { LangButton } from "@/components/lang-button";
+
+const links = [["institutions", "প্রতিষ্ঠান"], ["panels", "প্যানেল"], ["plans", "প্যাকেজ\u200c"], ["faq", "প্রশ্ন"]] as const;
+
+export function Header() {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <div className="wrap flex h-18 items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-3">
+          <Crest className="h-11 w-auto shrink-0" />
+          <span><span className="block font-display text-xl leading-tight font-bold text-brand">{t(company.name)}</span><span className="block text-sm leading-snug text-muted">{t(company.tagline)}</span></span>
+        </Link>
+        <nav aria-label={t("প্রধান মেনু")} className="hidden items-center gap-7 md:flex">
+          {links.map(([id, label]) => <a key={id} href={`#${id}`} className="nav-link py-2 font-medium">{t(label)}</a>)}
+          <LangButton className="border border-line text-brand hover:border-brand" />
+          <a href="#contact" className="btn btn-brand min-h-11 px-5">{t("ডেমো চান")}</a>
+        </nav>
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="site-menu" aria-label={t(open ? "মেনু বন্ধ করুন" : "মেনু খুলুন")} className="grid size-12 shrink-0 place-items-center rounded-md border border-line text-brand md:hidden">{open ? <X /> : <Menu />}</button>
+      </div>
+      {open && (
+        <nav id="site-menu" aria-label={t("মোবাইল মেনু")} className="menu-drop absolute inset-x-0 top-full border-b border-line bg-white shadow-lg md:hidden">
+          <div className="wrap py-3">
+            {links.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)} className="block border-b border-line py-2.5 text-lg font-medium">{t(label)}</a>)}
+            <LangButton className="mt-4 w-full border border-line text-brand" />
+            <a href="#contact" onClick={() => setOpen(false)} className="btn btn-brand mt-3 mb-2 w-full">{t("ডেমো চান")}</a>
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}
