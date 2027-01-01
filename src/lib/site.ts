@@ -55,6 +55,45 @@ export const KINDS = {
 } as const;
 export type Kind = keyof typeof KINDS;
 
+/** What each panel does, as listed on the landing page. Only what the software really has. */
+export type PanelName = "head" | "teacher" | "student";
+export const PANELS: Record<PanelName, (kind: Kind) => string[]> = {
+  head: (kind) => [
+    "শ্রেণি অনুযায়ী আজকের উপস্থিতি", "ফি আদায় ও বাকির তালিকা", "ছুটির আবেদনের সিদ্ধান্ত",
+    ...(kind === "madrasa" ? ["হিফজের অগ্রগতি", "যাকাত, দান ও নির্মাণ তহবিল"] : ["পরীক্ষার রুটিন ও প্রবেশপত্র", "ক্লাস রুটিন ও শ্রেণিকক্ষ"]),
+    "নোটিশ, অনুষ্ঠান ও নতুন ব্রাঞ্চ",
+  ],
+  teacher: (kind) => [
+    "নিজের ক্লাসের হাজিরা", kind === "kindergarten" ? "শিশুর মূল্যায়ন" : "পরীক্ষা ও ক্লাস টেস্টের নম্বর",
+    ...(kind === "madrasa" ? ["সবক, সবকী ও আমুখতা"] : []),
+    "হোমওয়ার্ক ও জমার তারিখ", "নিজের ক্লাস রুটিন", "নিজের ছুটির আবেদন",
+  ],
+  student: (kind) => [
+    "ক্লাস ও পরীক্ষার রুটিন", "হোমওয়ার্ক ও জমার তারিখ", kind === "kindergarten" ? "শিশুর মূল্যায়ন" : "পরীক্ষা ও ক্লাস টেস্টের ফল",
+    ...(kind === "madrasa" ? ["মুখস্থের হিসাব"] : []),
+    "মাসের উপস্থিতি", "বাকি ফি ও ছুটির আবেদন",
+  ],
+};
+
+/** The made-up class of the roll call that visitors can try. */
+type Child = { name: string; gender: "male" | "female" };
+const children: Child[] = [{ name: "আরিয়ান রহমান", gender: "male" }, { name: "মাইশা ইসলাম", gender: "female" }, { name: "তাহমিদ হোসেন", gender: "male" }, { name: "রাইসা আক্তার", gender: "female" }, { name: "সিয়াম খান", gender: "male" }];
+export const DAY: Record<Kind, { group: string; teacher: string; head: string; students: Child[] }> = {
+  school: { group: "ষষ্ঠ শ্রেণি (ক)", teacher: "শিক্ষক হাজিরা নিচ্ছেন", head: "প্রধান শিক্ষক", students: children },
+  kindergarten: { group: "নার্সারি (ক)", teacher: "শিক্ষক হাজিরা নিচ্ছেন", head: "অধ্যক্ষ", students: children },
+  madrasa: { group: "হিফজ বিভাগ (বালক)", teacher: "উস্তাদ হাজিরা নিচ্ছেন", head: "মুহতামিম", students: ["আব্দুল্লাহ রহমান", "ইউসুফ ইসলাম", "হামজা হোসেন", "তালহা খান", "আনাস রহমান"].map((name) => ({ name, gender: "male" })) },
+};
+
+/** What the software has for one kind of institution only. */
+export const SPECIAL: Record<Kind, { photo: string; points: string[] }> = {
+  school: { photo: "/demo/lesson.jpg", points: ["জিপিএ ও মেধাক্রমসহ পরীক্ষার ফল", "পরীক্ষার রুটিন থেকে প্রবেশপত্র", "প্রধান অনুমোদন দিলে তবেই ফল প্রকাশ"] },
+  kindergarten: { photo: "/demo/kg-reading.jpg", points: ["নম্বরের বদলে শিশুর মূল্যায়ন", "ছুটির পর কে নিতে আসবেন, তার তালিকা", "বাড়ির কাজ অভিভাবকের মোবাইলে"] },
+  madrasa: { photo: "/demo/quran-open.jpg", points: ["প্রতিদিনের সবক, সবকী ও আমুখতা", "যাকাত, দান ও নির্মাণ তহবিলের হিসাব", "আবাসিক ও লিল্লাহ ছাত্রের তথ্য"] },
+};
+
+/** The sections in the menu, top to bottom. */
+export const siteLinks = [["live", "কীভাবে কাজ করে"], ["panels", "প্যানেল"], ["plans", "প্যাকেজ\u200c"], ["institutions", "প্রতিষ্ঠান"], ["faq", "প্রশ্ন"]] as const;
+
 export const steps = [
   { title: "আমাদের জানান", text: "প্রতিষ্ঠানের নাম, ধরন ও ব্রাঞ্চের সংখ্যা জানিয়ে ডেমো চান।" },
   { title: "আমরা সাজিয়ে দিই", text: "আপনার নাম, লোগোর রং ও ঠিকানা দিয়ে ওয়েবসাইট ও প্যানেল তৈরি করি।" },
