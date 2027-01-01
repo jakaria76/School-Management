@@ -44,6 +44,7 @@ h1, h2, h3 {
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .site-wrap { @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8; } /* the company's own site */
   .section { @apply py-16 sm:py-24; }
   .title { @apply text-3xl font-bold text-brand sm:text-4xl; }
   .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 font-semibold transition-colors; }
