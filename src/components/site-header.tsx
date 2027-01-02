@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LogIn, Menu, X } from "lucide-react";
+import { LogIn, Menu } from "lucide-react";
 import { Crest } from "./crest";
 import { useT } from "@/lib/i18n/provider";
 import { LangButton } from "@/components/lang-button";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const sections = [
   ["about", "পরিচিতি"],
@@ -23,6 +25,7 @@ export function SiteHeader({ slug, name, tagline, admissionOpen, crescent }: Pro
   const t = useT();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
+  const wanted = useRef(""); // the section chosen in the phone menu
   const links = sections.filter(([id]) => id !== "admission" || admissionOpen);
 
   useEffect(() => {
@@ -42,13 +45,6 @@ export function SiteHeader({ slug, name, tagline, admissionOpen, crescent }: Pro
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [open]);
-
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="wrap flex h-18 items-center justify-between gap-4">
@@ -66,37 +62,32 @@ export function SiteHeader({ slug, name, tagline, admissionOpen, crescent }: Pro
             </Link>
           ))}
           <LangButton className="border border-line text-brand hover:border-brand" />
-          <Link href={`/${slug}/login`} className="btn btn-brand min-h-11 px-5">
-            <LogIn size={18} aria-hidden /> {t("লগইন")}
-          </Link>
+          <Button asChild size="touch"><Link href={`/${slug}/login`}><LogIn aria-hidden /> {t("লগইন")}</Link></Button>
         </nav>
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={t(open ? "মেনু বন্ধ করুন" : "মেনু খুলুন")}
-          className="grid size-12 shrink-0 place-items-center rounded-md border border-line text-brand lg:hidden"
-        >
-          {open ? <X /> : <Menu />}
-        </button>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" aria-label={t("মেনু খুলুন")} className="size-12 shrink-0 lg:hidden"><Menu className="size-6" /></Button>
+          </SheetTrigger>
+          <SheetContent closeLabel={t("মেনু বন্ধ করুন")} aria-describedby={undefined} onCloseAutoFocus={(e) => {
+            // The page cannot scroll while the menu is open, so it goes to the section once it has closed.
+            const section = document.getElementById(wanted.current);
+            wanted.current = "";
+            if (!section) return;
+            e.preventDefault();
+            section.scrollIntoView();
+          }} className="w-[85%] gap-0 overflow-y-auto">
+            <SheetHeader className="border-b pr-16"><SheetTitle className="font-display text-xl text-brand">{name}</SheetTitle></SheetHeader>
+            <nav aria-label={t("মোবাইল মেনু")} className="p-4">
+              {links.map(([id, label]) => (
+                <Link key={id} href={`/${slug}#${id}`} onClick={() => { wanted.current = id; setOpen(false); }} className="block border-b border-line py-3 text-lg font-medium">{t(label)}</Link>
+              ))}
+              <LangButton className="mt-5 w-full border border-line text-brand" />
+              <Button asChild size="xl" className="mt-3 w-full"><Link href={`/${slug}/login`}><LogIn aria-hidden /> {t("লগইন")}</Link></Button>
+            </nav>
+          </SheetContent>
+        </Sheet>
       </div>
       <div aria-hidden className="scroll-progress absolute inset-x-0 -bottom-px h-0.5 origin-left bg-accent" />
-      {open && (
-        <nav id="mobile-menu" aria-label={t("মোবাইল মেনু")} className="menu-drop absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line bg-white shadow-lg lg:hidden">
-          <div className="wrap py-3">
-            {links.map(([id, label]) => (
-              <Link key={id} href={`/${slug}#${id}`} onClick={() => setOpen(false)} className="block border-b border-line py-2.5 text-lg font-medium">
-                {t(label)}
-              </Link>
-            ))}
-            <LangButton className="mt-4 w-full border border-line text-brand" />
-            <Link href={`/${slug}/login`} className="btn btn-brand mt-3 mb-2 w-full">
-              <LogIn size={18} aria-hidden /> {t("লগইন")}
-            </Link>
-          </div>
-        </nav>
-      )}
     </header>
   );
 }

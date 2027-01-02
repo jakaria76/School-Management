@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   return {
     title,
     description,
-    openGraph: { title, description, type: "website", locale: (await getLang()) === "en" ? "en_US" : "bn_BD", images: [school.hero.image] },
+    openGraph: { title, description, type: "website", locale: (await getLang()) === "en" ? "en_US" : "bn_BD", images: [school.hero.share ?? school.hero.image] },
     // Demo schools are invented, so keep them out of search results.
     robots: school.demo ? { index: false } : undefined,
   };

@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* The pages are light only, so shadcn's dark styles wait for a .dark that is never set. */
+@custom-variant dark (&:is(.dark *));
 
 /* --brand and --accent are set per school in [school]/layout.tsx */
 :root {
@@ -12,6 +16,23 @@
   --color-brand-tint: color-mix(in oklab, var(--brand) 6%, white);
   --color-line: color-mix(in oklab, var(--brand) 16%, white);
   --color-accent: var(--accent);
+  /* shadcn/ui takes its colours from the institution's. --color-muted stays our grey text, so its parts use secondary for a pale ground. */
+  --color-background: white;
+  --color-foreground: #17202e;
+  --color-card: white;
+  --color-card-foreground: #17202e;
+  --color-primary: var(--brand);
+  --color-primary-foreground: white;
+  --color-secondary: color-mix(in oklab, var(--brand) 6%, white);
+  --color-secondary-foreground: var(--brand);
+  --color-accent-foreground: #17202e;
+  --color-muted-foreground: #4d5a6d;
+  --color-destructive: #b91c1c;
+  --color-border: color-mix(in oklab, var(--brand) 16%, white);
+  --color-input: #94a3b8;
+  --color-ring: var(--accent);
+  --animate-accordion-down: accordion-down 0.25s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
   --color-ink: #17202e;
   --color-muted: #4d5a6d;
   --font-sans: var(--font-body), sans-serif;
@@ -40,6 +61,10 @@ h1, h2, h3 {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+@layer base {
+  [data-slot] { border-color: var(--color-border); }
 }
 
 @layer components {
@@ -203,3 +228,226 @@ main:has(> .dash) { max-width: 116rem; }
 @page sideways { size: A4 landscape; margin: 10mm; }
 .wide-paper { page: sideways; }
 
+
+/* ---------- The company's own site ---------- */
+
+/* The white pill slides to the chosen kind. Without anchors the button itself is filled. */
+.picker-pill { display: none; }
+@supports (anchor-scope: --picked) {
+  .picker { anchor-scope: --picked; }
+  .picker [aria-pressed="true"] { anchor-name: --picked; background: none; }
+  .picker-pill {
+    display: block;
+    position: absolute;
+    position-anchor: --picked;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    transition: inset 0.35s cubic-bezier(0.3, 0.8, 0.3, 1), background-color 0.5s;
+  }
+}
+
+.carry { stroke-dasharray: 0.12 2; stroke-dashoffset: 0.13; visibility: hidden; }
+.signal { display: none; }
+
+@keyframes string { from { stroke-dashoffset: 1; } }
+@keyframes carry {
+  0% { stroke-dashoffset: 0.13; visibility: visible; }
+  24% { stroke-dashoffset: -1.01; visibility: visible; }
+  24.1%, 100% { stroke-dashoffset: -1.01; visibility: hidden; }
+}
+@keyframes tower { from { scale: 1 0; } }
+@keyframes dawn { from { opacity: 0; translate: 0 9rem; } }
+@keyframes wave { to { transform: translateX(480px); } }
+@keyframes land { from { opacity: 0; translate: 0 6rem; } }
+@keyframes drift { to { transform: translateY(var(--drift)); } }
+@keyframes swap { from { opacity: 0; translate: 0 0.45em; } }
+@keyframes pop { from { opacity: 0.2; scale: 0.82; } }
+@keyframes land-pop { from { opacity: 0; scale: 0.4; } }
+@keyframes fall { from { clip-path: inset(0 0 100% 0); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } }
+@keyframes unveil { from { clip-path: inset(100% 0 0 0); } }
+@keyframes signal { from { left: 0; opacity: 1; } 80% { opacity: 1; } to { left: 100%; opacity: 0; } }
+@keyframes receive { 40% { box-shadow: 0 0 0 4px var(--accent); } }
+
+@keyframes grow { from { scale: 1 0; } }
+@keyframes stamp { from { opacity: 0; scale: 2.4; } 60% { opacity: 1; scale: 0.94; } }
+@keyframes bell { 10%, 30% { rotate: 14deg; } 20%, 40% { rotate: -14deg; } 50% { rotate: 0deg; } }
+@keyframes tour { 0%, 4% { transform: translateY(0); } 96%, 100% { transform: translateY(calc(-100% + var(--view))); } }
+
+.stay { display: none; }
+.tour { --view: 20rem; max-width: none; }
+@media (min-width: 40rem) { .tour { --view: 27rem; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tour { animation: tour 70s var(--wait) ease-in-out infinite alternate; }
+  .group:hover .tour { animation-play-state: paused; }
+
+  /* The small scenes of the modules: each part comes at --s. */
+  .step { animation: rise 0.55s var(--s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .step-pop { animation: land-pop 0.4s var(--s) cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+  .step-grow { transform-origin: left; animation: draw 0.8s var(--s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .step-rise { transform-origin: bottom; animation: grow 0.6s var(--s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .step-wipe { animation: wipe 0.6s var(--s) ease-out backwards; }
+  .step-fall { animation: fall 0.4s var(--s) ease-out backwards; }
+  .stamp { animation: stamp 0.45s var(--s) ease-out backwards; }
+  .ring-bell { animation: bell 1.6s 0.5s ease-in-out 2; transform-origin: top; }
+  .stay { display: block; transform-origin: left; animation: draw var(--stay) linear; }
+
+  .dawn { animation: dawn 2.2s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .tower { transform-box: fill-box; transform-origin: bottom; animation: tower 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .deck { transform-box: fill-box; transform-origin: center; animation: draw 1.4s 0.3s ease-out backwards; }
+  .cable { stroke-dasharray: 1; animation: string 0.9s var(--delay) ease-out backwards; }
+  .carry { animation: carry 6s var(--delay) linear infinite; }
+  .wave { animation: wave 16s linear infinite; }
+  .wave-back { animation-duration: 24s; animation-direction: reverse; }
+
+  .device { animation: land 1s var(--delay, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .swap { animation: swap 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pop { animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .item { animation: swap 0.4s calc(var(--i, 0) * 50ms) ease-out backwards; }
+
+  .signal { display: block; animation: signal 0.7s ease-in-out forwards; }
+  .receive { animation: receive 0.6s var(--delay, 0s) ease-out; }
+
+  /* Inside a [data-reveal] */
+  [data-state="in"] .wipe { animation: wipe 0.8s calc(var(--i, 0) * 350ms + 0.3s) ease-in-out backwards; }
+  [data-state="in"] .badge { animation: pop 0.45s calc(var(--i, 0) * 350ms) cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+  [data-state="in"] .unveil { animation: unveil 0.9s calc(var(--i, 0) * 140ms) cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+
+  /* The phones rise and the screen sinks a little as the page is scrolled. */
+  @supports (animation-timeline: scroll()) {
+    .device {
+      animation: land 1s var(--delay, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards, drift linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 40rem;
+    }
+  }
+}
+
+/* ---------- An institution's own site ---------- */
+
+@keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes accordion-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+
+/* Running stitches, as on a nakshi kantha. */
+.stitch {
+  display: block;
+  height: 4px;
+  width: 7.5rem;
+  background: repeating-linear-gradient(90deg, var(--brand) 0 14px, transparent 14px 20px, var(--accent) 20px 34px, transparent 34px 40px);
+  border-radius: 2px;
+}
+
+/* A woven border and a scattered motif, after jamdani. The colour shows through the mask. */
+.woven {
+  height: 24px;
+  background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 0h48v2H0zM0 22h48v2H0zM24 4l9 8-9 8-9-8zM0 6l6 6-6 6zM48 6l-6 6 6 6z'/%3E%3Cpath d='M9 10.500h3v3H9zM36 10.500h3v3h-3z'/%3E%3C/svg%3E") 50% 0 / 48px 24px repeat-x;
+}
+.jamdani, .girih { position: relative; isolation: isolate; }
+.jamdani::before, .girih::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: white;
+  opacity: 0.07;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M18 4l3 6-3 6-3-6zM18 20l3 6-3 6-3-6zM4 18l6-3 6 3-6 3zM20 18l6-3 6 3-6 3zM54 40l3 6-3 6-3-6zM54 56l3 6-3 6-3-6zM40 54l6-3 6 3-6 3zM56 54l6-3 6 3-6 3zM52 16h4v4h-4zM16 52h4v4h-4z'/%3E%3C/svg%3E") 0 0 / 72px 72px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-state="in"] .stitch, [data-state="in"].stitch { animation: wipe 0.9s 0.15s ease-out backwards; }
+}
+
+/* ---------- A kindergarten's own site ---------- */
+
+/* A round window on the school's building, which fills this part of the wide picture. */
+.kg-scene { position: absolute; width: 262%; max-width: none; height: auto; left: -131%; top: -24%; }
+
+.flip { perspective: 50rem; }
+.flip-card { display: grid; height: 100%; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.flip-card > * { grid-area: 1 / 1; backface-visibility: hidden; }
+.flip-card > :last-child { transform: rotateY(180deg); }
+.flip[aria-pressed="true"] .flip-card { transform: rotateY(180deg); }
+
+.clock-hand { transition: transform 0.9s cubic-bezier(0.4, 1.3, 0.6, 1); }
+
+@keyframes bob { to { translate: 0 -0.6rem; } }
+@keyframes twinkle { to { opacity: 0.25; } }
+@keyframes word { from { opacity: 0; translate: 0 0.7em; scale: 0.8; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .word { animation: word 0.6s calc(var(--i, 0) * 110ms) cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+  .bob { animation: bob 2.6s calc(var(--i, 0) * -0.7s) ease-in-out infinite alternate; }
+  .twinkle { animation: twinkle 1.8s calc(var(--i, 0) * -0.43s) ease-in-out infinite alternate; }
+  [data-state="in"] .line { animation: rise 0.8s calc(var(--i, 0) * 450ms) ease-out backwards; }
+}
+
+/* ---------- A madrasa's own site ---------- */
+
+/* Eight-pointed stars joined by lines, as in geometric tile work. */
+.girih::before {
+  opacity: 0.08;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.600'%3E%3Cpath d='M44 14l8.800 8.800h12.400v12.400L74 44l-8.800 8.800v12.400H52.800L44 74l-8.800-8.800H22.800V52.800L14 44l8.800-8.800V22.800h12.400z'/%3E%3Cpath d='M44 26l5.300 5.300h7.400v7.400L62 44l-5.300 5.300v7.400h-7.400L44 62l-5.300-5.300h-7.400v-7.400L26 44l5.300-5.300v-7.400h7.400zM44 0v14M44 74v14M0 44h14M74 44h14M0 0l22.800 22.800M88 0L65.200 22.800M0 88l22.800-22.800M88 88L65.200 65.200M0 12L12 0M76 0l12 12M0 76l12 12M76 88l12-12'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 88px 88px;
+}
+
+/* A pointed arch. The tip and shoulders keep their shape at any size. */
+.mihrab { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V38Q1 17 50 0Q99 17 100 38V100z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.star8 { clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%); }
+
+.para { aspect-ratio: 4 / 5; background: rgb(255 255 255 / 0.16); color: white; transition: background-color 0.3s, color 0.3s; }
+.para:hover { background-color: rgb(255 255 255 / 0.32); }
+.para[data-place="done"] { background: white; color: var(--brand); }
+.para[data-place="now"] { background: linear-gradient(var(--accent) 62%, #8fc79a 62%); color: var(--color-ink); }
+.para:focus-visible { outline: 0; text-decoration: underline 3px; text-underline-offset: 4px; box-shadow: inset 0 0 0 4px var(--accent); }
+
+.sun { transition: transform 1.5s cubic-bezier(0.4, 0, 0.3, 1); }
+
+@keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes turn { to { rotate: 360deg; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sway { transform-origin: 50% 0; animation: sway 3.4s calc(var(--i, 0) * -1.3s) ease-in-out infinite alternate; }
+  .turn { animation: turn 48s linear infinite; }
+  .arch-in { animation: unveil 1.3s 0.15s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+}
+
+/* ---------- A school's own site ---------- */
+
+.stair { transition: background-color 0.3s, color 0.3s; }
+
+/* The path is wider than a phone; it moves so that the chosen place stays in the middle. */
+.day-track {
+  --wide: 3;
+  width: calc(var(--wide) * 100%);
+  transform: translateX(calc(-1 * clamp(0%, var(--at) * 100% - 50% / var(--wide), 100% - 100% / var(--wide))));
+  transition: transform 1.8s cubic-bezier(0.4, 0, 0.3, 1);
+}
+@media (min-width: 48rem) { .day-track { --wide: 1.5; } }
+@media (min-width: 64rem) { .day-track { --wide: 1; } }
+.day-pupil { position: absolute; bottom: 4%; left: calc(var(--at) * 100%); width: 4.8%; translate: -50% 0; transition: left 1.8s cubic-bezier(0.4, 0, 0.3, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .turn-slow { animation: turn 80s linear infinite; }
+  .turn-back { animation: turn 80s linear infinite reverse; }
+  .kg-window { animation: pop 0.9s 0.1s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
+}
+
+/* ---------- The national anthem ---------- */
+
+/* Lines come from nothing below and go to nothing above. The space at both ends lets the first and the last reach the middle. */
+.anthem-lines { mask: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+.anthem-lines > :first-child { margin-top: 12rem; }
+.anthem-lines > :last-child { margin-bottom: 14rem; }
+
+/* A word the voice has reached, in the anthem and in the recitation: the marker crosses it from where reading starts. */
+.said { --mark: #d11f36; background: linear-gradient(var(--mark), var(--mark)) 0 50% / 0% 100% no-repeat; padding-block: 0.12em; transition: background-size 0.3s linear; }
+.said:first-child { border-radius: 0.25em 0 0 0.25em; padding-inline-start: 0.3em; margin-inline-start: -0.3em; }
+.said[data-on] { background-size: 100% 100%; }
+#telawat .said { --mark: #f6d98b; padding-block: 0; }
+#telawat [dir="rtl"] .said { background-position: 100% 50%; border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { .said { transition: none; } }
+
+/* The red marker drawn over the line being sung. */
+.anthem-mark { background: linear-gradient(#d11f36, #d11f36) 0 0 / 100% 100% no-repeat; padding: 0.12em 0.3em; margin-inline: -0.3em; border-radius: 0.25em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+@keyframes mark { from { background-size: 0% 100%; } }
+@media (prefers-reduced-motion: no-preference) { .anthem-mark { animation: mark 2.6s ease-out backwards; } }

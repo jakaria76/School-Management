@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, Pause, Play } from "lucide-react";
 import { useT } from "@/lib/i18n/provider";
+import { Badge } from "@/components/ui/badge";
 
 export function NoticeTicker({ slug, notices }: { slug: string; notices: { id: string; title: string }[] }) {
   const t = useT();
@@ -32,7 +33,7 @@ export function NoticeTicker({ slug, notices }: { slug: string; notices: { id: s
         onFocus={() => setHeld(true)}
         onBlur={() => setHeld(false)}
       >
-        <Bell size={19} className="shrink-0" aria-hidden />
+        <Badge className="bg-[#c8202f] px-3 py-1 text-sm text-white"><Bell aria-hidden /> {t("নোটিশ")}</Badge>
         <div className="min-w-0 flex-1 overflow-hidden">
           <Link key={notice.id} href={`/${slug}/notices/${notice.id}`} className="ticker-item block truncate py-2.5 font-semibold underline-offset-4 hover:underline">
             {notice.title}

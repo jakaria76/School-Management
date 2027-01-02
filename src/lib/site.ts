@@ -24,8 +24,7 @@ export type Listed = {
   website: boolean;
   theme: { brand: string; accent: string };
 };
-export type PublicPlan = { id: string; name: string; price: number; studentLimit: number | null; features: string[] };
-export type PublicData = { institutions: Listed[]; plans: PublicPlan[]; features: { id: string; label: string; madrasaOnly: boolean }[] };
+export type PublicData = { institutions: Listed[] };
 export const LISTED_STATUSES: Status[] = ["active", "trial"];
 
 export const bn = (n: number) => n.toLocaleString("bn-BD");
@@ -84,15 +83,15 @@ export const DAY: Record<Kind, { group: string; teacher: string; head: string; s
   madrasa: { group: "হিফজ বিভাগ (বালক)", teacher: "উস্তাদ হাজিরা নিচ্ছেন", head: "মুহতামিম", students: ["আব্দুল্লাহ রহমান", "ইউসুফ ইসলাম", "হামজা হোসেন", "তালহা খান", "আনাস রহমান"].map((name) => ({ name, gender: "male" })) },
 };
 
-/** What the software has for one kind of institution only. */
-export const SPECIAL: Record<Kind, { photo: string; points: string[] }> = {
-  school: { photo: "/demo/lesson.jpg", points: ["জিপিএ ও মেধাক্রমসহ পরীক্ষার ফল", "পরীক্ষার রুটিন থেকে প্রবেশপত্র", "প্রধান অনুমোদন দিলে তবেই ফল প্রকাশ"] },
-  kindergarten: { photo: "/demo/kg-reading.jpg", points: ["নম্বরের বদলে শিশুর মূল্যায়ন", "ছুটির পর কে নিতে আসবেন, তার তালিকা", "বাড়ির কাজ অভিভাবকের মোবাইলে"] },
-  madrasa: { photo: "/demo/quran-open.jpg", points: ["প্রতিদিনের সবক, সবকী ও আমুখতা", "যাকাত, দান ও নির্মাণ তহবিলের হিসাব", "আবাসিক ও লিল্লাহ ছাত্রের তথ্য"] },
+/** What the software has for one kind of institution only, and how long the picture of its demo site is (public/product/*-page.webp, 800 wide). */
+export const SPECIAL: Record<Kind, { page: number; points: string[] }> = {
+  school: { page: 6935, points: ["জিপিএ ও মেধাক্রমসহ পরীক্ষার ফল", "পরীক্ষার রুটিন থেকে প্রবেশপত্র", "প্রধান অনুমোদন দিলে তবেই ফল প্রকাশ"] },
+  kindergarten: { page: 7693, points: ["নম্বরের বদলে শিশুর মূল্যায়ন", "ছুটির পর কে নিতে আসবেন, তার তালিকা", "বাড়ির কাজ অভিভাবকের মোবাইলে"] },
+  madrasa: { page: 8357, points: ["প্রতিদিনের সবক, সবকী ও আমুখতা", "যাকাত, দান ও নির্মাণ তহবিলের হিসাব", "আবাসিক ও লিল্লাহ ছাত্রের তথ্য"] },
 };
 
 /** The sections in the menu, top to bottom. */
-export const siteLinks = [["live", "কীভাবে কাজ করে"], ["panels", "প্যানেল"], ["plans", "প্যাকেজ\u200c"], ["institutions", "প্রতিষ্ঠান"], ["faq", "প্রশ্ন"]] as const;
+export const siteLinks = [["live", "কীভাবে কাজ করে"], ["panels", "প্যানেল"], ["kinds", "ওয়েবসাইট"], ["institutions", "প্রতিষ্ঠান"], ["faq", "প্রশ্ন"]] as const;
 
 export const steps = [
   { title: "আমাদের জানান", text: "প্রতিষ্ঠানের নাম, ধরন ও ব্রাঞ্চের সংখ্যা জানিয়ে ডেমো চান।" },
@@ -102,7 +101,7 @@ export const steps = [
 
 export const faq = [
   { q: "আমাদের তথ্য কি অন্য প্রতিষ্ঠান দেখতে পাবে?", a: "না। প্রতিটি প্রতিষ্ঠানের তথ্য আলাদা। একই প্রতিষ্ঠানের এক ব্রাঞ্চের তথ্যও আরেক ব্রাঞ্চে যায় না।" },
-  { q: "পরে নতুন ব্রাঞ্চ খুলতে পারব?", a: "পারবেন। মূল ব্রাঞ্চের প্রধান নিজের প্যানেল থেকেই নতুন ব্রাঞ্চ খোলেন। প্রতিটি ব্রাঞ্চের জন্য প্যাকেজের মাসিক মূল্য আলাদা করে যোগ হয়।" },
+  { q: "পরে নতুন ব্রাঞ্চ খুলতে পারব?", a: "পারবেন। মূল ব্রাঞ্চের প্রধান নিজের প্যানেল থেকেই নতুন ব্রাঞ্চ খোলেন। প্রতিটি ব্রাঞ্চের মাসিক মূল্য আলাদা করে যোগ হয়।" },
   { q: "কম্পিউটার ছাড়া চালানো যাবে?", a: "যাবে। সব পাতা মোবাইল, ট্যাব ও কম্পিউটারে চলে, আলাদা অ্যাপ নামাতে হয় না।" },
   { q: "কলেজ বা কোচিং সেন্টারে ব্যবহার করা যাবে?", a: "কলেজ, কোচিং ও ট্রেনিং সেন্টারের জন্য কী কী লাগবে তা জানতে আমাদের সঙ্গে কথা বলুন। স্কুল, কিন্ডারগার্টেন ও মাদ্রাসার নকশা এখনই দেখতে পারেন।" },
   { q: "আমাদের শিক্ষকেরা কোথা থেকে ঢুকবেন?", a: "নিজের প্রতিষ্ঠানের ওয়েবসাইটের লগইন বোতাম থেকে। প্রতিটি প্রতিষ্ঠানের নিজস্ব ঠিকানা থাকে।" },

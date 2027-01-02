@@ -25,10 +25,10 @@ export function Gallery({ items }: { items: Item[] }) {
               setActive(item);
               dialog.current?.showModal();
             }}
-            className={`group relative aspect-[4/3] overflow-hidden rounded-md md:aspect-auto ${i === 0 ? "col-span-2 md:row-span-2" : ""}`}
+            className={`group relative aspect-[4/3] overflow-hidden rounded-xl md:aspect-auto ${i === 0 ? "col-span-2 md:row-span-2" : ""}`}
           >
             <Image src={item.image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-4 pt-10 pb-3 text-left font-medium text-white">
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-4 pt-10 pb-3 text-left font-medium text-white">
               {item.caption}
             </span>
           </button>
