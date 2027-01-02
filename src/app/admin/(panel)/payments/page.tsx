@@ -58,7 +58,7 @@ export default function Payments() {
                       <td><Link href={`/admin/institutions/${p.institutionId}`} className="font-medium text-brand hover:underline">{institution(p.institutionId)?.name}</Link></td>
                       <td data-label="তারিখ">{formatDate(p.date)}</td>
                       <td data-label="যে মাসের">{formatMonth(p.month)}</td>
-                      <td data-label="মাধ্যম">{p.method}</td>
+                      <td data-label="মাধ্যম"><span>{p.method}{p.ref && <span className="block text-sm text-muted">{p.ref}</span>}</span></td>
                       <td data-label="টাকা" className="num">{taka(p.amount)}</td>
                     </tr>
                   ))}

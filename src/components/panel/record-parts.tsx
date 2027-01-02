@@ -4,7 +4,7 @@ import { FileCheck2, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/admin/ui";
 import { Crest } from "@/components/crest";
 import { digits, formatDate, num } from "@/lib/admin/data";
-import { CHECK_BREAK, type Field, type Info, type Section } from "@/lib/panel/form";
+import { CHECK_BREAK, rowsOf, type Field, type Info, type Section } from "@/lib/panel/form";
 import { usePanel } from "@/lib/panel/store";
 
 // The pages that show, and print, everything kept on one student or teacher.
@@ -38,16 +38,35 @@ export function AnswerCards({ info, sections, lead = {} }: { info: Info; section
     const answered = section.fields.filter((f) => info[f.key] && f.key !== "photo");
     const photos = answered.filter((f) => f.kind === "photo");
     const ticked = answered.filter((f) => f.kind === "checks").flatMap((f) => info[f.key].split(CHECK_BREAK));
-    const items = answered.filter((f) => f.kind !== "photo" && f.kind !== "checks").map((f): Fact => [f.label, shown(f, info[f.key])]);
+    const items = answered.filter((f) => f.kind !== "photo" && f.kind !== "checks" && f.kind !== "rows" && f.kind !== "area").map((f): Fact => [f.label, shown(f, info[f.key])]);
+    const areas = answered.filter((f) => f.kind === "area");
+    const lists = answered.filter((f) => f.kind === "rows");
     if (lead[section.id]) items.unshift(lead[section.id]);
-    if (items.length + photos.length + ticked.length === 0) return null;
+    if (answered.length === 0 && items.length === 0) return null;
     return (
       <Card key={section.id} title={section.title} className={section.half ? "" : "xl:col-span-2 print:col-span-1"}>
         {items.length > 0 && <Facts items={items} half={section.half} />}
+        {areas.map((f) => <div key={f.key} className="not-first:mt-4"><h3 className="text-sm text-muted">{f.label}</h3><p className="font-semibold whitespace-pre-line">{info[f.key]}</p></div>)}
+        {lists.map((f) => (
+          <div key={f.key} className="not-first:mt-5">
+            <h3 className="text-sm text-muted">{f.label} ({num(rowsOf(info[f.key]).length)})</h3>
+            <ul className="mt-1.5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {rowsOf(info[f.key]).map((row, i) => {
+                const [first, ...rest] = f.columns!.filter((c) => c.kind !== "photo" && row[c.key]);
+                return (
+                  <li key={row.id ?? i} className="flex gap-3 rounded-md border border-line p-3 leading-snug">
+                    {row.photo && <img src={row.photo} alt="" loading="lazy" className="h-14 w-16 shrink-0 rounded object-cover" />}
+                    <div className="min-w-0">{first && <p className="font-semibold break-words">{shown(first, row[first.key])}</p>}{rest.map((c) => <p key={c.key} className="text-sm break-words text-muted">{shown(c, row[c.key])}</p>)}</div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
         {ticked.length > 0 && <ul className="flex flex-wrap gap-3 print:gap-2">{ticked.map((x) => <li key={x} className="flex items-center gap-2 rounded-md border border-line px-3 py-2 font-medium print:py-0.5"><FileCheck2 size={18} aria-hidden className="shrink-0 text-brand" /> {x}</li>)}</ul>}
         {photos.length > 0 && (
           <ul className="mt-5 flex flex-wrap gap-5 print:mt-2">
-            {photos.map((f) => <li key={f.key} className="text-center text-sm text-muted"><img src={info[f.key]} alt={f.label} className="size-24 rounded-md object-cover print:size-16" />{f.label}</li>)}
+            {photos.map((f) => <li key={f.key} className="text-center text-sm text-muted"><img src={info[f.key]} alt={f.label} className={`rounded-md object-cover print:size-16 ${f.large ? "h-28 w-44" : "size-24"}`} />{f.label}</li>)}
           </ul>
         )}
       </Card>

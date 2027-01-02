@@ -17,7 +17,7 @@ export function Gallery({ items }: { items: Item[] }) {
       <div className="mt-10 grid grid-cols-2 gap-3 md:auto-rows-[15rem] md:grid-cols-4">
         {items.map((item, i) => (
           <button
-            key={item.image}
+            key={i}
             type="button"
             data-reveal
             style={{ "--i": i } as CSSProperties}

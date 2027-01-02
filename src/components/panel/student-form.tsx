@@ -91,7 +91,7 @@ export function StudentForm({ student }: { student?: Student }) {
             {startsHifz && <label className="font-medium">আগে মুখস্থ (পারা)<Star /><input name="paras" type="number" required min={0} max={30} step={1} defaultValue={0} className="field" /></label>}
           </div>
           {full && <p role="status" className="mt-4 rounded-md border border-amber-400 bg-amber-50 px-3 py-2 font-medium text-amber-900">{className} ({section}) এর রুমে {num(seats)}টি সিট, আগে থেকেই {num(mates.length)} জন আছে।</p>}
-          <p className="mt-5 border-t border-line pt-4 text-sm text-muted">আইডি <strong className="text-ink">{digits(student?.id ?? nextId)}</strong>{!student && <>, ভর্তির তারিখ <strong className="text-ink">{formatDate(TODAY)}</strong>। দুটোই নিজে থেকে বসে। এই আইডি দিয়েই পরে শিক্ষার্থীর লগইন হবে।</>}</p>
+          <p className="mt-5 border-t border-line pt-4 text-sm text-muted">আইডি <strong className="text-ink">{digits(student?.id ?? nextId)}</strong>{!student && <>, ভর্তির তারিখ <strong className="text-ink">{formatDate(TODAY)}</strong>। দুটোই নিজে থেকে বসে। অভিভাবকের মোবাইল নম্বর দিয়েই পরে শিক্ষার্থীর লগইন হবে।</>}</p>
         </Card>
         {sections.map((s) => answers.card(s, s.id === "guardian" && whoGuards))}
         <SaveBar label={student ? "জমা রাখুন" : "ভর্তি করুন"} back={back} />

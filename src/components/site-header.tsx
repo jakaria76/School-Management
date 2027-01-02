@@ -19,14 +19,14 @@ const sections = [
   ["contact", "যোগাযোগ"],
 ] as const;
 
-type Props = { slug: string; name: string; tagline: string; admissionOpen: boolean; crescent: boolean };
+type Props = { slug: string; name: string; tagline: string; crescent: boolean; logo?: string; empty: string[] }; // empty: parts of the page that are not there
 
-export function SiteHeader({ slug, name, tagline, admissionOpen, crescent }: Props) {
+export function SiteHeader({ slug, name, tagline, crescent, logo, empty }: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
   const wanted = useRef(""); // the section chosen in the phone menu
-  const links = sections.filter(([id]) => id !== "admission" || admissionOpen);
+  const links = sections.filter(([id]) => !empty.includes(id));
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -49,10 +49,10 @@ export function SiteHeader({ slug, name, tagline, admissionOpen, crescent }: Pro
     <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="wrap flex h-18 items-center justify-between gap-4">
         <Link href={`/${slug}`} className="group flex items-center gap-3">
-          <Crest crescent={crescent} className="h-11 w-auto shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
+          <Crest crescent={crescent} logo={logo} className="h-11 w-auto max-w-24 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
           <span>
             <span className="block font-display text-lg leading-tight font-bold text-brand sm:text-xl">{name}</span>
-            <span className="block text-sm leading-snug text-muted">{tagline}</span>
+            <span className="line-clamp-1 text-sm leading-snug text-muted">{tagline}</span>
           </span>
         </Link>
         <nav aria-label={t("প্রধান মেনু")} className="hidden items-center gap-5 lg:flex">

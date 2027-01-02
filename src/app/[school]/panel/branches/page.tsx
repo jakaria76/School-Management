@@ -36,7 +36,7 @@ export default function Branches() {
                 {([["শিক্ষার্থী", students], ["শিক্ষক", teachers]] as const).map(([k, v]) => <div key={k} className="flex flex-col-reverse"><dt className="text-sm text-muted">{k}</dt><dd className="font-display text-2xl leading-tight font-bold">{num(v)}</dd></div>)}
               </dl>
             </div>
-            {i > 0 && !c.closed && <button type="button" onClick={() => { switchCampus(c.id, true); router.push(home); }} aria-label={`${c.name} এর প্যানেল খুলুন`} className="btn-sm btn-line mt-4"><LogIn size={17} aria-hidden /> প্যানেল খুলুন</button>}
+            {i > 0 && !c.closed && <button type="button" onClick={() => { switchCampus(c.id); router.push(home); }} aria-label={`${c.name} এর প্যানেল খুলুন`} className="btn-sm btn-line mt-4"><LogIn size={17} aria-hidden /> প্যানেল খুলুন</button>}
           </li>
         ))}
       </ul>

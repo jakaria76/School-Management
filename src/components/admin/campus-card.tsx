@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapPin, Pencil, Plus } from "lucide-react";
 import { formatMonth, num, type AdminCampus, type Institution } from "@/lib/admin/data";
+import { saveSiteCampuses } from "@/lib/admin/site-actions";
 import { useAdmin } from "@/lib/admin/store";
 import { BranchForm } from "./branch-form";
 import { Card, Dialog } from "./ui";
@@ -14,10 +15,20 @@ export function CampusCard({ institution: inst }: { institution: Institution }) 
   const [closing, setClosing] = useState<AdminCampus | null>(null);
   const plan = planOf(inst);
   const openCount = inst.campuses.filter((c) => !c.until).length;
+  // The public page lists the open branches too.
+  const listed = JSON.stringify(inst.campuses.filter((c) => !c.until).map(({ id, name, address }) => ({ id, name, address })));
+  const sent = useRef(listed);
+  const [unsent, setUnsent] = useState(false);
+  useEffect(() => {
+    if (!inst.site || sent.current === listed) return;
+    sent.current = listed;
+    saveSiteCampuses(inst.slug, JSON.parse(listed)).catch(() => "failed").then((answer) => setUnsent(answer !== "saved"));
+  }, [inst.site, inst.slug, listed]);
   const initial = editing === "new" ? null : editing;
 
   return (
     <Card title={`ব্রাঞ্চ (${num(inst.campuses.length)})`} action={<button type="button" onClick={() => setEditing("new")} className="btn-sm btn-line min-h-10"><Plus size={17} aria-hidden /> ব্রাঞ্চ যোগ</button>}>
+      {unsent && <p role="alert" className="mb-5 rounded-md border border-red-300 bg-red-50 px-4 py-3 font-medium text-red-900">ওয়েবসাইটে ব্রাঞ্চের তালিকা বদলায়নি। “তথ্য বদলান” থেকে আবার সেভ করুন।</p>}
       <ul className="-my-4 divide-y divide-line">
         {inst.campuses.map((c) => (
           <li key={c.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 py-4">

@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { Who } from "@/lib/auth/roles";
 import type { Campus, School } from "@/lib/schools";
+import { useWho } from "@/components/login/signed-in";
 import { demoData } from "@/lib/admin/data";
 import { ADMIN_KEY, newCampus, readAdmin, writeAdmin, type CampusInput } from "@/lib/admin/store";
 import { demoTimetable, lessonKey, type Lesson } from "./timetable";
@@ -30,8 +32,6 @@ export type Changes = { leaves: Record<string, Decision>; results: Record<string
   ledger: FundEntry[];
   asked: StudentLeave[];
   done: string[]; // "student:homework" ticked off by the student
-  viewer: string;
-  as: string; // teacher the teacher panel is open as
   students: Student[]; // added in the panel
   edited: Record<string, Partial<Student>>; // what was changed about a student, by id
   teachers: Teacher[];
@@ -48,7 +48,7 @@ export type Changes = { leaves: Record<string, Decision>; results: Record<string
   lastTeacher: number; // highest number given to an added teacher, so that none is given twice
 };
 const NOTHING: string[] = [];
-export const none: Changes = { at: {}, read: {}, leaves: {}, results: {}, paid: {}, notices: [], attendance: {}, taken: [], marks: {}, submitted: [], homework: [], removedHomework: [], applied: [], hifz: {}, ledger: [], asked: [], done: [], viewer: "", as: "", students: [], edited: {}, teachers: [], editedTeachers: {}, rollCall: {}, events: {}, tests: {}, lessons: {}, classList: null, classSubjects: {}, sections: {}, rooms: {}, exams: {}, slots: {}, lastTeacher: 0 };
+export const none: Changes = { at: {}, read: {}, leaves: {}, results: {}, paid: {}, notices: [], attendance: {}, taken: [], marks: {}, submitted: [], homework: [], removedHomework: [], applied: [], hifz: {}, ledger: [], asked: [], done: [], students: [], edited: {}, teachers: [], editedTeachers: {}, rollCall: {}, events: {}, tests: {}, lessons: {}, classList: null, classSubjects: {}, sections: {}, rooms: {}, exams: {}, slots: {}, lastTeacher: 0 };
 
 // Every branch has a store of its own. The main one keeps the key from before branches.
 export const storageKey = (school: School, campus: Campus) => `panel-demo-v1-${school.slug}${campus === school.campuses[0] ? "" : `-${campus.id}`}`;
@@ -96,7 +96,7 @@ const withoutPerson = (rollCall: Changes["rollCall"], id: string) => Object.from
 const now = (c: Changes, ...ids: string[]) => ({ ...c.at, ...Object.fromEntries(ids.map((id) => [id, Date.now()])) });
 const without = <T,>(record: Record<string, T>, id: string): Record<string, T> => Object.fromEntries(Object.entries(record).filter(([key]) => key !== id));
 
-function usePanelStore(institution: School, campus: Campus) {
+function usePanelStore(institution: School, campus: Campus, who: Who) {
   const key = storageKey(institution, campus);
   const base = useMemo(() => buildPanel(institution, campus), [institution, campus]);
   // Inside a campus, the address and phone shown are that campus's own.
@@ -148,12 +148,10 @@ function usePanelStore(institution: School, campus: Campus) {
     .filter((s) => exams.some((e) => e.id === s.examId && e.classes.includes(s.className) && (e.past || subjectsOf(s.className).includes(s.subject)))), [firstExams, changes.slots, exams, subjectsOf]);
 
   const small = data.type === "kindergarten";
-  // A new branch has only its head at first, so there may be no teacher or student
-  // to open these panels as; the shell shows a message then instead of the page.
+  // The teacher and student panels are the signed-in person's own. Without that person in the records
+  // there is nobody, never somebody else, and the shell shows a message instead of the page.
   const demoTeacher = base.opened ? undefined : data.teachers[ME];
-  const signedIn = data.teachers.slice(1).find((x) => x.id === changes.as);
-  const teacherChoices = [...new Set([...(demoTeacher ? [demoTeacher] : []), ...(signedIn ? [signedIn] : []), ...data.teachers.slice(base.teachers.length)])];
-  const me = (signedIn ?? teacherChoices[0])!;
+  const me = (who.role === "teacher" ? data.teachers.slice(1).find((x) => x.id === who.person) : demoTeacher)!;
   const groups = useMemo(() => (me ? teacherGroups(me, data.students, data.type,
     // A class teacher has the section whatever the subject; a section the head added goes to all who teach the class.
     sections.filter((s) => s.teacherId === me.id || (data.type !== "madrasa" && me.classes.includes(s.className) && !firstSections.some((f) => sectionKey(f) === sectionKey(s))))) : []), [me, data.students, data.type, sections, firstSections]);
@@ -161,7 +159,7 @@ function usePanelStore(institution: School, campus: Campus) {
   const firstSheet = useMemo(() => (base.opened ? null : { subject: base.teachers[ME].subject, groups: teacherGroups(base.teachers[ME], base.students, base.type).map((g) => g.key) }), [base]);
   const openKey = useMemo(() => (base.opened ? "" : teacherGroups(base.teachers[ME], base.students, base.type)[0].key), [base]);
 
-  const viewer = data.students.find((s) => s.id === changes.viewer) ?? data.students.find((s) => s.id === data.viewers[0]) ?? data.students[0]!;
+  const viewer = data.students.find((s) => s.id === (who.role === "student" ? who.person : data.viewers[0]))!;
 
   const nextId = String(Math.max(260000 + institution.campuses.indexOf(campus) * 5000, ...data.students.map((s) => Number(s.id))) + 1);
   // Demo teachers are T101, T102...; a branch's head has an id of another kind.
@@ -169,9 +167,6 @@ function usePanelStore(institution: School, campus: Campus) {
 
   return {
     ...data,
-    viewers: [...new Set([...base.viewers, ...(changes.viewer ? [changes.viewer] : []), ...changes.students.map((s) => s.id)])],
-    teacherChoices,
-    setTeacher: (id: string) => setChanges((c) => ({ ...c, as: id })),
     firstSheet,
     exams,
     slots,
@@ -261,7 +256,6 @@ function usePanelStore(institution: School, campus: Campus) {
     multi,
     small,
     viewer,
-    setViewer: (id: string) => setChanges((c) => ({ ...c, viewer: id })),
     studentHome: `/${school.slug}/student`,
     isDone: (id: string) => changes.done.includes(`${viewer.id}:${id}`),
     toggleDone: (id: string) => {
@@ -341,23 +335,13 @@ function usePanelStore(institution: School, campus: Campus) {
   };
 }
 
-type Visit = { campus: string; visiting?: boolean }; // visiting: the main branch's head is looking in
-const visitKey = (slug: string) => `panel-campus-v1-${slug}`;
-
-/** Until there is a login, this remembers which branch the panels open as. With a
- *  login the server decides it from the account, never from the browser. */
-export function openCampus(slug: string, visit: Visit) {
+// The branch that the main branch's head is looking in on.
+const visitKey = (slug: string) => `panel-visit-v1-${slug}`;
+function readVisit(slug: string) {
   try {
-    localStorage.setItem(visitKey(slug), JSON.stringify(visit));
+    return localStorage.getItem(visitKey(slug)) ?? "";
   } catch {
-    // Storage blocked: the panels open the main branch.
-  }
-}
-function readVisit(slug: string): Visit {
-  try {
-    return JSON.parse(localStorage.getItem(visitKey(slug)) ?? "null") ?? { campus: "" };
-  } catch {
-    return { campus: "" };
+    return "";
   }
 }
 
@@ -388,11 +372,11 @@ export function branchesOf(school: School): Campus[] {
   });
 }
 
-type Extra = { visiting: boolean; switchCampus: (id: string, visiting?: boolean) => void; addBranch: (input: CampusInput) => void; branchPrice: number };
+type Extra = { visiting: boolean; switchCampus: (id: string) => void; addBranch: (input: CampusInput) => void; branchPrice: number };
 const Context = createContext<(ReturnType<typeof usePanelStore> & Extra) | null>(null);
 
 function CampusStore({ school, campus, extra, children }: { school: School; campus: Campus; extra: Extra; children: React.ReactNode }) {
-  const store = usePanelStore(school, campus);
+  const store = usePanelStore(school, campus, useWho());
   const { ready } = store;
   const students = store.students.length;
   const teachers = store.teachers.length;
@@ -408,7 +392,9 @@ function CampusStore({ school, campus, extra, children }: { school: School; camp
 }
 
 export function PanelProvider({ school: record, children }: { school: School; children: React.ReactNode }) {
-  const [visit, setVisit] = useState<Visit | null>(null);
+  const who = useWho();
+  const mayVisit = who.role === "head" && who.campus === record.campuses[0].id;
+  const [visit, setVisit] = useState<string | null>(null);
   const [campuses, setCampuses] = useState(record.campuses);
   useEffect(() => {
     const load = () => setCampuses(branchesOf(record));
@@ -419,17 +405,23 @@ export function PanelProvider({ school: record, children }: { school: School; ch
     return () => window.removeEventListener("storage", sync);
   }, [record]);
   const school = useMemo(() => ({ ...record, campuses }), [record, campuses]);
-  if (!visit) return <p role="status" className="py-24 text-center text-muted">লোড হচ্ছে...</p>;
+  if (visit === null) return <p role="status" className="py-24 text-center text-muted">লোড হচ্ছে...</p>;
 
-  const campus = campuses.find((c) => c.id === visit.campus) ?? campuses[0];
+  // The branch comes from the account; only the main branch's head may look in on another.
+  const own = campuses.find((c) => c.id === who.campus);
+  const campus = (mayVisit && campuses.find((c) => c.id === visit)) || own;
+  if (!campus) return <p role="status" className="py-24 text-center text-muted">এই ব্রাঞ্চটি এখন নেই।</p>;
   const admin = readAdmin();
   const inst = admin.institutions.find((i) => i.slug === record.slug);
   const extra: Extra = {
-    visiting: !!visit.visiting && campus !== campuses[0],
-    switchCampus(id, visiting = false) {
-      const next = { campus: id, visiting };
-      openCampus(record.slug, next);
-      setVisit(next);
+    visiting: campus !== own,
+    switchCampus(id) {
+      try {
+        localStorage.setItem(visitKey(record.slug), id);
+      } catch {
+        // The visit lasts until the page is loaded again.
+      }
+      setVisit(id);
     },
     branchPrice: admin.plans.find((p) => p.id === inst?.planId)?.price ?? 0,
     addBranch(input) {

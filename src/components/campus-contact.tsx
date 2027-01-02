@@ -26,8 +26,8 @@ export function CampusContact({ name, campuses, email, hours }: { name: string; 
               {several && <Button type="button" size="touch" variant={c.id === chosen ? "default" : "outline"} aria-pressed={c.id === chosen} onClick={() => setChosen(c.id)} className="mt-3">{t("মানচিত্রে দেখুন")}</Button>}
             </div>
           ))}
-          <p className="flex gap-3"><Mail className="mt-1 shrink-0 text-brand" aria-hidden /> <a href={`mailto:${email}`} className="hover:underline">{email}</a></p>
-          <p className="flex gap-3"><Clock className="mt-1 shrink-0 text-brand" aria-hidden /> {hours}</p>
+          {email && <p className="flex gap-3"><Mail className="mt-1 shrink-0 text-brand" aria-hidden /> <a href={`mailto:${email}`} className="hover:underline">{email}</a></p>}
+          {hours && <p className="flex gap-3"><Clock className="mt-1 shrink-0 text-brand" aria-hidden /> {hours}</p>}
         </address>
       </div>
       <iframe

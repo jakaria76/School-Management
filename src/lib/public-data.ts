@@ -1,15 +1,7 @@
-import { studentsIn, TYPES, type AdminData, type InstitutionType } from "@/lib/admin/data";
+import { studentsIn, TYPES, type AdminData } from "@/lib/admin/data";
+import { colourOf } from "@/lib/admin/site-fields";
 import { getSchool } from "@/lib/schools";
-import { KINDS, LISTED_STATUSES, type PublicData } from "@/lib/site";
-
-const COLORS: Record<InstitutionType, { brand: string; accent: string }> = {
-  school: KINDS.school,
-  kindergarten: KINDS.kindergarten,
-  madrasa: KINDS.madrasa,
-  college: { brand: "#6b2433", accent: "#f0b98d" },
-  coaching: { brand: "#7a4310", accent: "#f7c873" },
-  training: { brand: "#3d4a5c", accent: "#9fd3c7" },
-};
+import { LISTED_STATUSES, type PublicData } from "@/lib/site";
 
 /** The part of the admin records that the public website may show. */
 export function publicData(data: AdminData): PublicData {
@@ -18,11 +10,11 @@ export function publicData(data: AdminData): PublicData {
       .filter((i) => LISTED_STATUSES.includes(i.status))
       .map((i) => {
         const school = getSchool(i.slug);
-        const { brand, accent } = school?.theme ?? COLORS[i.type];
+        const { brand, accent } = school?.theme ?? colourOf(i.type, i.info?.colour);
         const open = i.campuses.filter((c) => !c.until);
         return {
           slug: i.slug, name: i.name, type: i.type, typeLabel: TYPES[i.type], address: i.address,
-          branches: open.map((c) => c.name), students: studentsIn({ ...i, campuses: open }), website: !!school, theme: { brand, accent },
+          branches: open.map((c) => c.name), students: studentsIn({ ...i, campuses: open }), website: !!school || !!i.site, theme: { brand, accent },
         };
       }),
   };

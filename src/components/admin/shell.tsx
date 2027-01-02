@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Building2, Globe, LayoutDashboard, LifeBuoy, Menu, Package, RotateCcw, UserRound, Wallet, X } from "lucide-react";
-import { SignedIn } from "@/components/login/signed-in";
 import { AccountMenu } from "@/components/panel/account-menu";
 import { AlertBell, roundButton } from "@/components/panel/alerts";
 import { num } from "@/lib/admin/data";
@@ -23,11 +22,6 @@ const links = [
 
 /** Everything under /admin except its login page. */
 export function AdminShell({ children }: { children: React.ReactNode }) {
-  if (usePathname() === "/admin/login") return children;
-  return <SignedIn place="admin" role="admin" login="/admin/login"><Frame>{children}</Frame></SignedIn>;
-}
-
-function Frame({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { ready, tickets, reset, alertBox } = useAdmin();
   const [open, setOpen] = useState(false);
@@ -43,19 +37,19 @@ function Frame({ children }: { children: React.ReactNode }) {
   }, [open]);
 
   return (
-    <div className="min-h-dvh bg-brand-tint lg:pl-64">
-      <header className="sticky top-0 z-30 flex h-18 items-center gap-3 border-b border-line bg-white px-4 sm:px-6 lg:px-8">
+    <div className="min-h-dvh bg-brand-tint lg:pl-64 print:bg-white print:pl-0">
+      <header className="sticky top-0 z-30 flex h-18 items-center gap-3 border-b border-line bg-white px-4 sm:px-6 lg:px-8 print:hidden">
         <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="admin-menu" aria-label="মেনু খুলুন" className="grid size-11 shrink-0 place-items-center rounded-md border border-line text-brand lg:hidden">
           <Menu size={22} />
         </button>
         <span className="mr-auto font-display text-lg leading-tight font-bold text-brand"><span className="lg:hidden">সুপার অ্যাডমিন</span></span>
         <LangButton className="bg-brand-tint text-brand hover:bg-brand hover:text-white" />
         {ready && <AlertBell {...alertBox} />}
-        <AccountMenu name="সুপার অ্যাডমিন" role="সফটওয়্যারের মালিক" avatar={<span className={roundButton}><UserRound size={20} aria-hidden /></span>} place="admin" as="admin" login="/admin/login" />
+        <AccountMenu name="সুপার অ্যাডমিন" role="সফটওয়্যারের মালিক" avatar={<span className={roundButton}><UserRound size={20} aria-hidden /></span>} place="admin" />
       </header>
 
       {open && <button type="button" tabIndex={-1} aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/50 lg:hidden" />}
-      <aside id="admin-menu" className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-line bg-white transition-[translate,visibility] duration-200 lg:visible lg:translate-x-0 ${open ? "" : "invisible -translate-x-full"}`}>
+      <aside id="admin-menu" className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-line bg-white print:hidden transition-[translate,visibility] duration-200 lg:visible lg:translate-x-0 ${open ? "" : "invisible -translate-x-full"}`}>
         <div className="flex h-18 shrink-0 items-center justify-between border-b border-line pr-2 pl-5">
           <Link href="/admin" className="font-display text-xl font-bold text-brand">সুপার অ্যাডমিন</Link>
           <button type="button" onClick={() => setOpen(false)} aria-label="মেনু বন্ধ করুন" className="grid size-11 place-items-center rounded-md lg:hidden"><X size={22} /></button>

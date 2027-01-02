@@ -9,13 +9,16 @@ import { CountUp } from "@/components/motion";
 import { NoticeTicker } from "@/components/notice-ticker";
 import { ClassStairs } from "@/components/school/class-stairs";
 import { DayWalk } from "@/components/school/day-walk";
+import { DayClock } from "@/components/kindergarten/day-clock";
 import { SchoolShell } from "@/components/school-shell";
 import { Admission, Contact, Events, Notices, order, Pictures, Questions, Teachers } from "@/components/school-sections";
 import { SectionTitle } from "@/components/section-title";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getT, shownSchool } from "@/lib/i18n/server";
 
+const COLUMNS: Record<number, string> = { 1: "max-lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" };
 const CLUB_ICONS = { debate: Mic, science: Atom, music: Music, art: Palette };
 // The colours of a rickshaw's painted plates.
 const CLUB_COLOURS = ["#b3202c", "#0f6b4f", "#1f4f9c", "#8a2a6b"];
@@ -27,6 +30,11 @@ export default async function SchoolPage({ params }: { params: Promise<{ school:
   if (school.type === "kindergarten") return <KindergartenHome school={school} t={t} />;
   if (school.type === "madrasa") return <MadrasaHome school={school} t={t} />;
   const { hero, admission, about } = school;
+  // The stairs need every class once; the walk is drawn for a school day of six parts.
+  const classes = school.levels.flatMap((l) => l.classes ?? []);
+  const stairs = school.levels.every((l) => l.classes) && classes.length > 2 && new Set(classes.map((c) => c.name)).size === classes.length;
+  const mosaic = school.facilities.length === 4 && school.facilities.every((f) => f.image);
+  const walk = school.type === "school" && school.day.length === 6;
   const heroActions = (
     <>
       {admission.open && (
@@ -68,20 +76,20 @@ export default async function SchoolPage({ params }: { params: Promise<{ school:
 
         <NoticeTicker slug={school.slug} notices={school.notices.map(({ id, title }) => ({ id, title }))} />
 
-        <section aria-label={t("এক নজরে")} className="wrap pt-12 sm:pt-16">
+        {school.facts.length + (school.official?.length ?? 0) > 0 && <section aria-label={t("এক নজরে")} className="wrap pt-12 sm:pt-16">
           <Card data-reveal className="gap-0 overflow-hidden py-0">
-            <dl className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+            <dl className={`grid grid-cols-2 gap-px bg-line ${COLUMNS[school.facts.length] ?? ""}`}>
               {school.facts.map((f) => (
-                <div key={f.label} className="flex flex-col-reverse justify-end bg-white px-4 py-6 text-center">
+                <div key={f.label} className="flex flex-col-reverse justify-end bg-white px-4 py-6 text-center max-lg:odd:last:col-span-2">
                   <dt className="leading-snug text-muted">{f.label}</dt>
                   <dd className="font-display text-4xl leading-tight font-bold text-brand sm:text-5xl sm:leading-tight">{f.count ? <CountUp to={f.count} /> : f.value}</dd>
                 </div>
               ))}
             </dl>
-            {school.official && (
-              <dl className="grid gap-px border-t border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {school.official && school.official.length > 0 && (
+              <dl className={`grid gap-px border-t border-line bg-line sm:grid-cols-2 ${COLUMNS[school.official.length] ?? ""}`}>
                 {school.official.map((o) => (
-                  <div key={o.label} className="flex flex-wrap justify-between gap-x-3 bg-brand-tint px-4 py-3 lg:flex-col lg:items-center">
+                  <div key={o.label} className="flex flex-wrap justify-between gap-x-3 bg-brand-tint px-4 py-3 sm:max-lg:odd:last:col-span-2 lg:flex-col lg:items-center">
                     <dt className="text-sm text-muted">{o.label}</dt>
                     <dd className="font-semibold">{o.value}</dd>
                   </div>
@@ -89,9 +97,9 @@ export default async function SchoolPage({ params }: { params: Promise<{ school:
               </dl>
             )}
           </Card>
-        </section>
+        </section>}
 
-        <section id="about" className="section">
+        {about.paragraphs.length + about.points.length > 0 && <section id="about" className="section">
           <div className="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <Image data-reveal src={about.image} alt={about.imageAlt} width={1800} height={1200} sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[3/2] w-full rounded-xl object-cover shadow-lg" />
             <div data-reveal style={order(1)}>
@@ -107,44 +115,68 @@ export default async function SchoolPage({ params }: { params: Promise<{ school:
               </ul>
             </div>
           </div>
-        </section>
+        </section>}
 
         <Notices school={school} t={t} />
 
-        <section id="academics" className="section">
+        {school.levels.length > 0 && <section id="academics" className="section">
           <div className="wrap">
-            <SectionTitle title={t("সিঁড়ি বেয়ে দশম শ্রেণি")} text={t("যেকোনো ধাপে চাপ দিন, বোর্ডে সেই শ্রেণির পড়া ভেসে উঠবে।")} />
-            <ClassStairs levels={school.levels} label={t("শিক্ষা কার্যক্রম")} />
+            {stairs ? <>
+              <SectionTitle title={t(school.classes.includes("দশম") || school.demo ? "সিঁড়ি বেয়ে দশম শ্রেণি" : "শিক্ষা কার্যক্রম")} text={t("যেকোনো ধাপে চাপ দিন, বোর্ডে সেই শ্রেণির পড়া ভেসে উঠবে।")} />
+              <ClassStairs levels={school.levels} label={t("শিক্ষা কার্যক্রম")} />
+            </> : <>
+              <SectionTitle title={t("শিক্ষা কার্যক্রম")} />
+              <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {school.levels.map((l, i) => (
+                  <Card key={i} asChild className="gap-0 border-t-4 border-t-accent p-6">
+                    <li data-reveal style={order(i % 3)}>
+                      <h3 className="text-2xl font-bold text-brand">{l.name}</h3>
+                      <p className="font-semibold">{l.range}</p>
+                      <p className="mt-2 text-lg text-muted">{l.text}</p>
+                      <ul aria-label={t("বিষয়")} className="mt-4 flex flex-wrap gap-2">
+                        {l.subjects.split(", ").map((x) => <li key={x}><Badge variant="secondary" className="px-3 py-1 text-base">{x}</Badge></li>)}
+                      </ul>
+                    </li>
+                  </Card>
+                ))}
+              </ul>
+            </>}
           </div>
-        </section>
+        </section>}
 
-        <section id="day" className="bg-gradient-to-b pt-16 sm:pt-24 from-white to-[#bfe0f2]">
+        {school.day.length > 0 && (walk ? <section id="day" className="bg-gradient-to-b pt-16 sm:pt-24 from-white to-[#bfe0f2]">
           <div className="wrap"><SectionTitle title={t(`${school.terms.in} একটি দিন`)} text={t("সময়ে চাপ দিন, মেয়েটির সঙ্গে স্কুলের দিনটা ঘুরে দেখুন।")} /></div>
           <DayWalk steps={school.day} label={t(`${school.terms.in} একটি দিন`)} />
-        </section>
-
-        <section id="facilities" className="section">
+        </section> : <section id="day" className="section bg-brand-tint">
           <div className="wrap">
-            <SectionTitle title={t("ক্লাসরুমের বাইরেও শেখা")} />
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+            <SectionTitle title={t(`${school.terms.in} একটি দিন`)} text={t("সময়ে চাপ দিন, ঘড়ির কাঁটা সেখানে চলে যাবে।")} />
+            <DayClock steps={school.day} label={t(`${school.terms.in} একটি দিন`)} />
+          </div>
+        </section>)}
+
+        {school.facilities.length + school.clubs.length > 0 && <section id="facilities" className="section">
+          <div className="wrap">
+            {school.facilities.length > 0 && <SectionTitle title={t("ক্লাসরুমের বাইরেও শেখা")} />}
+            {/* Four pictures fit together as one; any other number stands in rows. */}
+            {school.facilities.length > 0 && <div className={`mt-10 grid gap-5 ${mosaic ? "sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
               {school.facilities.map((f, i) => (
-                <article key={f.title} data-reveal style={order(i)} className={`group flex flex-col overflow-hidden rounded-xl bg-brand text-white shadow-md ${i === 0 ? "sm:col-span-2 lg:row-span-2" : i === 1 ? "sm:col-span-2" : ""}`}>
-                  <div className={`relative flex-1 overflow-hidden ${i === 0 ? "min-h-60 sm:min-h-96" : i === 1 ? "min-h-60" : "min-h-44"}`}>
+                <article key={i} data-reveal style={order(i % 4)} className={`group flex flex-col overflow-hidden rounded-xl bg-brand text-white shadow-md ${!mosaic ? "" : i === 0 ? "sm:col-span-2 lg:row-span-2" : i === 1 ? "sm:col-span-2" : ""}`}>
+                  {f.image && <div className={`relative flex-1 overflow-hidden ${!mosaic ? "min-h-56" : i === 0 ? "min-h-60 sm:min-h-96" : i === 1 ? "min-h-60" : "min-h-44"}`}>
                     <Image src={f.image} alt={f.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className={`object-cover transition-[scale] duration-700 group-hover:scale-105 ${i === 1 ? "object-[50%_85%]" : ""}`} />
-                  </div>
+                  </div>}
                   <div className="px-5 py-4">
                     <h3 className="text-2xl font-bold">{f.title}</h3>
                     <p>{f.text}</p>
                   </div>
                 </article>
               ))}
-            </div>
-            <h2 id="clubs" className="mt-16 text-2xl font-bold text-brand sm:text-3xl">{t("ছুটির পরের ক্লাব")}</h2>
+            </div>}
+            {school.clubs.length > 0 && <h2 id="clubs" className="text-2xl font-bold text-brand not-first:mt-16 sm:text-3xl">{t("ছুটির পরের ক্লাব")}</h2>}
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {school.clubs.map((c, i) => {
                 const Icon = CLUB_ICONS[c.icon ?? "art"];
                 return (
-                  <li key={c.name} data-reveal style={{ ...order(i), background: CLUB_COLOURS[i % 4] }} className="group rounded-xl p-2 text-white">
+                  <li key={i} data-reveal style={{ ...order(i), background: CLUB_COLOURS[i % 4] }} className="group rounded-xl p-2 text-white">
                     <div className="flex h-full flex-col items-center rounded-lg border-2 border-dashed border-[#ffd34d] px-2 py-6 sm:px-4 sm:py-7 text-center">
                       <Icon aria-hidden size={52} strokeWidth={1.6} className="text-[#ffd34d] transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-6" />
                       <h3 className="mt-3 text-xl font-bold sm:text-2xl">{c.name}</h3>
@@ -155,24 +187,24 @@ export default async function SchoolPage({ params }: { params: Promise<{ school:
               })}
             </ul>
           </div>
-        </section>
+        </section>}
 
-        <Telawat />
-        <Anthem />
+        {!school.without?.includes("recitation") && <Telawat />}
+        {!school.without?.includes("anthem") && <Anthem />}
 
-        {school.year && (
+        {school.year && school.year.length > 0 && (
           <section id="year" className="section">
             <div className="wrap">
-              <SectionTitle title={t("বছরজুড়ে স্কুল")} text={t("জানুয়ারির নতুন বই থেকে ডিসেম্বরের ফল, এক নজরে শিক্ষাবর্ষ।")} />
+              <SectionTitle title={t(`বছরজুড়ে ${school.terms.place}`)} text={t("জানুয়ারির নতুন বই থেকে ডিসেম্বরের ফল, এক নজরে শিক্ষাবর্ষ।")} />
               <ol className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
                 {school.year.map((m, i) => (
-                  <li key={m.month} data-reveal style={order(i % 6)} className="overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg">
+                  <li key={i} data-reveal style={order(i % 6)} className="overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg">
                     <p className={`px-4 py-1.5 font-semibold ${m.exam ? "bg-accent text-ink" : "bg-brand text-white"}`}>{m.month}</p>
                     <p className="px-4 py-4 font-display text-xl leading-snug font-bold">{m.title}</p>
                   </li>
                 ))}
               </ol>
-              <p className="mt-4 flex items-center gap-2 text-muted"><span aria-hidden className="size-4 rounded-sm bg-accent" /> {t("পরীক্ষার মাস")}</p>
+              {school.year.some((m) => m.exam) && <p className="mt-4 flex items-center gap-2 text-muted"><span aria-hidden className="size-4 rounded-sm bg-accent" /> {t("পরীক্ষার মাস")}</p>}
             </div>
           </section>
         )}

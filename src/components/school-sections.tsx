@@ -12,7 +12,7 @@ import { TeacherMarquee } from "@/components/teacher-marquee";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getSchool, type School } from "@/lib/schools";
+import type { School } from "@/lib/schools";
 import type { Translate } from "@/lib/i18n/translate";
 
 // The sections every kind of institution has on its page, already in the visitor's language.
@@ -23,20 +23,23 @@ export const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function Notices({ school, t }: Props) {
   const { head } = school;
-  const headGender = getSchool(school.slug)!.campuses[0].teachers[0]?.gender ?? "male";
+  const headGender = head.gender ?? school.campuses[0].teachers[0]?.gender ?? "male";
+  if (school.notices.length === 0 && head.message.length === 0) return null;
   return (
     <section id="notices" className="section bg-brand-tint">
       <div className="wrap grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
         <div>
           <SectionTitle title={t("নোটিশ বোর্ড")} />
-          <NoticeList slug={school.slug} notices={school.notices.slice(0, 4)} />
-          <Button asChild size="xl" className="mt-7">
-            <Link href={`/${school.slug}/notices`}>{t("সব নোটিশ দেখুন")} <ArrowRight aria-hidden /></Link>
-          </Button>
+          {school.notices.length === 0 ? <p className="mt-6 text-lg text-muted">{t("এখনো কোনো নোটিশ নেই।")}</p> : <>
+            <NoticeList slug={school.slug} notices={school.notices.slice(0, 4)} />
+            <Button asChild size="xl" className="mt-7">
+              <Link href={`/${school.slug}/notices`}>{t("সব নোটিশ দেখুন")} <ArrowRight aria-hidden /></Link>
+            </Button>
+          </>}
         </div>
-        <figure data-reveal className="jamdani self-start overflow-hidden rounded-xl bg-brand p-7 text-white shadow-lg sm:p-9">
+        {head.message.length > 0 && <figure data-reveal className="jamdani self-start overflow-hidden rounded-xl bg-brand p-7 text-white shadow-lg sm:p-9">
           <figcaption className="flex items-center gap-4">
-            <TeacherAvatar islamic={school.type === "madrasa"} gender={headGender} className="size-20 shrink-0" />
+            <TeacherAvatar islamic={school.type === "madrasa"} gender={headGender} photo={head.photo} className="size-20 shrink-0" />
             <span>
               <span className="block font-display text-2xl leading-snug font-bold">{head.name}</span>
               <span className="text-white/85">{head.role}</span>
@@ -46,7 +49,7 @@ export function Notices({ school, t }: Props) {
           <blockquote className="mt-3 space-y-4 text-lg text-white/95">
             {head.message.map((m) => <p key={m}>{m}</p>)}
           </blockquote>
-        </figure>
+        </figure>}
       </div>
     </section>
   );
@@ -61,6 +64,7 @@ export function Teachers({ school }: Pick<Props, "school">) {
 }
 
 export function Pictures({ school, t }: Props) {
+  if (school.gallery.length === 0) return null;
   return (
     <section id="gallery" className="section">
       <div className="wrap">
@@ -72,6 +76,7 @@ export function Pictures({ school, t }: Props) {
 }
 
 export function Events({ school, t }: Props) {
+  if (school.events.length === 0) return null;
   return (
     <section id="events" className="section bg-brand-tint">
       <div className="wrap">
@@ -119,14 +124,14 @@ export function Admission({ school, t }: Props) {
               </li>
             ))}
           </ol>
-          <dl className="mt-9 divide-y divide-white/25 border-y border-white/25">
+          {admission.dates.length > 0 && <dl className="mt-9 divide-y divide-white/25 border-y border-white/25">
             {admission.dates.map((d) => (
               <div key={d.label} className="flex flex-wrap justify-between gap-x-4 py-3">
                 <dt>{d.label}</dt>
                 <dd className="font-semibold">{d.date}</dd>
               </div>
             ))}
-          </dl>
+          </dl>}
         </div>
         <div data-reveal className="self-start">
           <AdmissionForm classes={admission.classes} email={contact.email} phone={contact.phone} campuses={school.campuses.map((c) => c.name)} schoolName={school.name} />
@@ -137,6 +142,7 @@ export function Admission({ school, t }: Props) {
 }
 
 export function Questions({ school, t }: Props) {
+  if (school.faq.length === 0) return null;
   return (
     <section id="faq" className="section">
       <div className="wrap grid gap-8 lg:grid-cols-[1fr_1.8fr]">

@@ -21,7 +21,7 @@ export function DayWalk({ steps, label }: { steps: School["day"]; label: string 
       <div className="bg-brand text-white">
         <div className="wrap py-8">
           {steps.map((s, i) => (
-            <TabsContent key={s.time} value={String(i)} className="swap text-center">
+            <TabsContent key={i} value={String(i)} className="swap text-center">
               <p className="font-display text-4xl leading-tight font-bold text-accent">{s.time}</p>
               <p className="font-display text-3xl leading-snug font-bold">{s.title}</p>
               <p className="text-lg text-white/90">{s.text}</p>
@@ -29,7 +29,7 @@ export function DayWalk({ steps, label }: { steps: School["day"]; label: string 
           ))}
           <TabsList aria-label={label} className="mt-6 grid h-auto! w-full grid-cols-2 justify-stretch gap-2 bg-transparent p-0 sm:grid-cols-3 lg:grid-cols-6">
             {steps.map((s, i) => (
-              <TabsTrigger key={s.time} value={String(i)} className="h-full flex-col items-start justify-start gap-0 rounded-lg border-white/30 px-4 py-3 text-left whitespace-normal text-white hover:bg-white/10 hover:text-white data-[state=active]:border-accent data-[state=active]:bg-accent data-[state=active]:text-ink">
+              <TabsTrigger key={i} value={String(i)} className="h-full flex-col items-start justify-start gap-0 rounded-lg border-white/30 px-4 py-3 text-left whitespace-normal text-white hover:bg-white/10 hover:text-white data-[state=active]:border-accent data-[state=active]:bg-accent data-[state=active]:text-ink">
                 <span className="font-display text-xl leading-snug font-bold">{s.time}</span>
                 <span className="text-base font-medium">{s.title}</span>
               </TabsTrigger>

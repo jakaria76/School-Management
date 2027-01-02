@@ -129,6 +129,8 @@ export function buildPanel(school: School, campus: Campus): PanelData {
   // Shifts every generated value, so campuses share neither people nor numbers.
   const place = school.campuses.indexOf(campus);
   const seed = place * 617;
+  // People log in with their number, so no two institutions or branches may share one.
+  const phone = (start: string, n: number) => `${start}${demoData.institutions.findIndex((i) => i.slug === school.slug)}-${place}${10000 + n}`;
   const type = school.type;
   const madrasa = type === "madrasa";
   const small = type === "kindergarten";
@@ -160,7 +162,7 @@ export function buildPanel(school: School, campus: Campus): PanelData {
       className: classes[c],
       section,
       roll: Math.floor(inClass / sections) + 1,
-      phone: `01900-${String(100000 + n * 37).slice(-6)}`,
+      phone: phone("0190", i * 37),
       joined,
       today: n % 19 === 7 ? "absent" : n % 23 === 9 ? "late" : n % 41 === 11 ? "leave" : "present",
       fee: lillah ? 0 : madrasa ? 400 + c * 50 + (residential ? 2500 : 0) : small ? 1200 : 800 + c * 100,
@@ -191,7 +193,7 @@ export function buildPanel(school: School, campus: Campus): PanelData {
       role: listed?.role ?? (small ? "সহকারী" : "সহকারী শিক্ষক"),
       subject,
       classes: taught,
-      phone: `01600-${String(200000 + (i + seed) * 113).slice(-6)}`,
+      phone: i === 0 && record ? record.headPhone : phone("0160", i * 113),
       today: i % 14 === 4 ? "leave" : i % 17 === 9 ? "absent" : "present",
       info: demoTeacherInfo({ id, gender, subject }, type, campus.address, (k) => spread((i + seed) * 37 + k * 103)),
     };
@@ -203,6 +205,14 @@ export function buildPanel(school: School, campus: Campus): PanelData {
 
   // One student from each of that teacher's groups, so work done there shows up for them.
   const viewers = mine.map((g) => (g.students.find((s) => s.due > 0 && s.joined === YEAR[0] && s.hifz !== HIFZ_PAGES) ?? g.students[0]).id);
+  // The first one has a brother or sister in another class: one guardian, one number.
+  const child = students.find((s) => s.id === viewers[0])!;
+  const surname = (name: string) => name.split(" ").at(-1);
+  const sibling = students.find((s) => s.className !== child.className && !viewers.includes(s.id) && surname(s.name) === surname(child.name) && s.name !== child.name);
+  if (sibling) {
+    sibling.phone = child.phone;
+    for (const k of ["fatherName", "fatherPhone", "fatherJob", "motherName", "motherPhone", "motherJob", "address", "homeAddress"]) sibling.info = { ...sibling.info, [k]: child.info![k] };
+  }
   const classmate = mine[0].students.find((s) => s.id !== viewers[0])!;
   const studentLeaves: StudentLeave[] = [
     { id: "SL1", studentId: classmate.id, kind: "পারিবারিক ছুটি", reason: "বড় বোনের বিয়ে", from: "2027-01-05", days: 2, applied: "2026-12-30", status: "pending" },

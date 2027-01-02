@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
+import { CalendarDays, Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { School } from "@/lib/schools";
 import { Crest } from "./crest";
 import { RevealOnScroll } from "./motion";
@@ -40,6 +40,13 @@ export async function SchoolShell({ school, children }: { school: School; childr
   const { contact, admission } = school;
   const home = `/${school.slug}`;
   const date = today(await getLang());
+  const empty = [
+    ...(school.about.paragraphs.length + school.about.points.length === 0 ? ["about"] : []),
+    ...(school.notices.length + school.head.message.length === 0 ? ["notices"] : []),
+    ...(school.levels.length === 0 ? ["academics"] : []),
+    ...(school.gallery.length === 0 ? ["gallery"] : []),
+    ...(admission.open ? [] : ["admission"]),
+  ];
   const eiin = school.official?.find((o) => o.label.includes("EIIN"));
   return (
     <>
@@ -53,19 +60,19 @@ export async function SchoolShell({ school, children }: { school: School; childr
           </p>
           <div className="flex items-center gap-x-6">
             {eiin && <p className="max-md:hidden">{eiin.label}: {eiin.value}</p>}
-            <p className="hidden items-center gap-2 xl:flex"><Clock size={15} aria-hidden /> {contact.hours}</p>
+            {contact.hours && <p className="hidden items-center gap-2 xl:flex"><Clock size={15} aria-hidden /> {contact.hours}</p>}
             <a href={`tel:${contact.phoneHref}`} className="flex items-center gap-2 hover:underline"><Phone size={15} aria-hidden /> {contact.phone}</a>
           </div>
         </div>
       </div>
-      <SiteHeader slug={school.slug} name={school.name} tagline={school.tagline} admissionOpen={admission.open} crescent={school.type === "madrasa"} />
+      <SiteHeader slug={school.slug} name={school.name} tagline={school.tagline} crescent={school.type === "madrasa"} logo={school.logo} empty={empty} />
       <main id="main">{children}</main>
       <footer className="bg-brand-deep text-white">
         <div aria-hidden className="woven" />
         <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_1.3fr_1.1fr]">
           <div>
             <div className="flex items-center gap-4">
-              <Crest crescent={school.type === "madrasa"} className="h-14 shrink-0" />
+              <Crest crescent={school.type === "madrasa"} logo={school.logo} className="h-14 shrink-0" />
               <div>
                 <p className="font-display text-xl leading-snug font-bold">{school.name}</p>
                 {eiin && <p className="text-white/85">{eiin.label}: {eiin.value}</p>}
@@ -73,13 +80,15 @@ export async function SchoolShell({ school, children }: { school: School; childr
             </div>
             <ul className="mt-5 space-y-2 text-white/85">
               {school.campuses.map((c) => <li key={c.id} className="flex gap-2.5"><MapPin size={18} aria-hidden className="mt-1 shrink-0 text-accent" /> {c.address}</li>)}
-              <li className="flex gap-2.5"><Mail size={18} aria-hidden className="mt-1 shrink-0 text-accent" /> <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a></li>
+              {contact.email && <li className="flex gap-2.5"><Mail size={18} aria-hidden className="mt-1 shrink-0 text-accent" /> <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a></li>}
+              {contact.whatsapp && <li className="flex gap-2.5"><MessageCircle size={18} aria-hidden className="mt-1 shrink-0 text-accent" /> <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer" className="hover:underline">{t("হোয়াটসঅ্যাপ")}</a></li>}
+              {contact.facebook && <li className="flex gap-2.5"><ExternalLink size={18} aria-hidden className="mt-1 shrink-0 text-accent" /> <a href={contact.facebook} target="_blank" rel="noreferrer" className="hover:underline">{t("ফেসবুক পেজ")}</a></li>}
             </ul>
           </div>
           <nav aria-label={t("ফুটার মেনু")}>
             <p className={heading}>{t("এই সাইটে")}</p>
             <ul className="mt-2">
-              {[["/notices", "সব নোটিশ"], ["#events", "অনুষ্ঠান"], ...(admission.open ? [["#admission", "ভর্তি"]] : []), ["#faq", "সাধারণ প্রশ্ন"], ["/login", "লগইন"]].map(([to, label]) => (
+              {[["/notices", "সব নোটিশ"], ...(school.events.length > 0 ? [["#events", "অনুষ্ঠান"]] : []), ...(admission.open ? [["#admission", "ভর্তি"]] : []), ...(school.faq.length > 0 ? [["#faq", "সাধারণ প্রশ্ন"]] : []), ["/login", "লগইন"]].map(([to, label]) => (
                 <li key={to}><Link href={`${home}${to}`} className={link}>{t(label)}</Link></li>
               ))}
             </ul>

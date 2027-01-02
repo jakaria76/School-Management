@@ -36,11 +36,11 @@ export function TeacherMarquee({ teachers, islamic }: { teachers: (Campus["teach
           {cards.map((t, i) => (
             <li key={i} aria-hidden={i >= teachers.length || undefined} className="w-64 shrink-0 pr-5 sm:w-72">
               <Card className="group h-full items-center gap-0 px-5 py-7 text-center transition-[translate,border-color] duration-300 hover:-translate-y-1.5 hover:border-brand">
-                <TeacherAvatar islamic={islamic} gender={t.gender} className="mx-auto size-32 transition-transform duration-300 group-hover:scale-105" />
+                <TeacherAvatar islamic={islamic} gender={t.gender} photo={t.photo} className="mx-auto size-32 transition-transform duration-300 group-hover:scale-105" />
                 <h3 className="mt-5 text-xl font-semibold">{t.name}</h3>
                 <p className="text-muted">{t.role}</p>
                 {t.campus && <p className="text-sm text-muted">{t.campus}</p>}
-                <Badge variant="secondary" className="mt-3 px-3.5 py-1 text-base">{t.subject}</Badge>
+                {t.subject && <Badge variant="secondary" className="mt-3 px-3.5 py-1 text-base">{t.subject}</Badge>}
               </Card>
             </li>
           ))}

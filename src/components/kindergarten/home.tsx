@@ -51,7 +51,7 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
           <div className="relative mx-auto my-6 aspect-square w-[78%] max-w-[27rem] sm:my-8">
             <div aria-hidden className="absolute -inset-[11%] rounded-full border-2 border-dashed border-white/35" />
             <div className="kg-window absolute inset-0 overflow-hidden rounded-full border-8 border-white bg-gradient-to-b from-[#a9dcf3] to-[#fff6dd] shadow-2xl">
-              <Image src={hero.image} alt={hero.imageAlt ?? ""} width={1600} height={760} preload className="kg-scene" />
+              <Image src={hero.image} alt={hero.imageAlt ?? ""} width={1600} height={760} preload className={hero.scene ? "kg-scene" : "size-full object-cover"} />
             </div>
             {/* The ring of letters goes round; each ball turns back as much, so it stays upright. */}
             <div aria-hidden className="turn-slow absolute -inset-[11%]">
@@ -70,7 +70,7 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
       </section>
       <NoticeTicker slug={school.slug} notices={school.notices.map(({ id, title }) => ({ id, title }))} />
 
-      <section aria-label={t("এক নজরে")} className="wrap pt-14 sm:pt-20">
+      {school.facts.length > 0 && <section aria-label={t("এক নজরে")} className="wrap pt-14 sm:pt-20">
         <dl className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {school.facts.map((f, i) => (
             <div key={f.label} data-reveal style={{ ...order(i), background: SOFT[i % 4] }} className="flex flex-col-reverse justify-end rounded-3xl px-5 py-6 sm:px-7 sm:py-8">
@@ -79,13 +79,13 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
             </div>
           ))}
         </dl>
-      </section>
+      </section>}
 
-      <section id="about" className="section">
+      {about.paragraphs.length + about.points.length > 0 && <section id="about" className="section">
         <div className="wrap grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div data-reveal className="relative isolate mr-4 mb-4 sm:mr-6 sm:mb-6">
             <div aria-hidden className="absolute inset-0 -z-10 translate-4 rounded-[2.5rem] bg-accent sm:translate-6" />
-            <Image src={about.image} alt={about.imageAlt} width={900} height={600} className="w-full rounded-[2.5rem]" />
+            <Image src={about.image} alt={about.imageAlt} width={900} height={600} className="aspect-[3/2] w-full rounded-[2.5rem] object-cover" />
           </div>
           <div data-reveal style={order(1)}>
             <h2 className="title">{about.title}</h2>
@@ -96,7 +96,7 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
             </ul>
           </div>
         </div>
-      </section>
+      </section>}
 
       <Wave colour="#fff3d1" />
       <section id="letters" className="bg-[#fff3d1] py-10 sm:py-14">
@@ -107,13 +107,13 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
       </section>
       <Wave colour="#fff3d1" under />
 
-      <section id="academics" className="section">
+      {school.levels.length > 0 && <section id="academics" className="section">
         <div className="wrap">
           <SectionTitle title={t("ডিম থেকে উড়ন্ত পাখি")} text={school.levelsIntro} />
           {/* Each class stands a little higher than the one before. */}
           <ol className="mt-10 grid items-start gap-6 md:grid-cols-3">
             {school.levels.map((l, i) => (
-              <li key={l.name} data-reveal style={{ ...order(i), background: SOFT[(i + 1) % 4] }} className={`group rounded-[2.5rem] p-7 text-center ${["lg:mt-24", "lg:mt-12"][i] ?? ""}`}>
+              <li key={i} data-reveal style={{ ...order(i), background: SOFT[(i + 1) % 4] }} className={`group rounded-[2.5rem] p-7 text-center ${["lg:mt-24", "lg:mt-12"][i] ?? ""}`}>
                 <Image src={`/demo/letters/stage-${Math.min(i + 1, 3)}.svg`} alt="" width={160} height={120} className="mx-auto h-44 w-auto transition-[translate] duration-500 group-hover:-translate-y-2" />
                 <h3 className="mt-4 text-4xl font-bold text-brand">{l.name}</h3>
                 <p className="mt-1 text-lg font-semibold">{l.range}</p>
@@ -125,24 +125,24 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
             ))}
           </ol>
         </div>
-      </section>
+      </section>}
 
-      <Wave colour="#e3f3ec" />
+      {school.day.length > 0 && <><Wave colour="#e3f3ec" />
       <section id="day" className="bg-[#e3f3ec] py-10 sm:py-14">
         <div className="wrap">
           <SectionTitle title={t(`${school.terms.in} একটি দিন`)} text={t("সময়ে চাপ দিন, ঘড়ির কাঁটা সেখানে চলে যাবে।")} />
           <DayClock steps={school.day} label={t(`${school.terms.in} একটি দিন`)} />
         </div>
       </section>
-      <Wave colour="#e3f3ec" under />
+      <Wave colour="#e3f3ec" under /></>}
 
-      <section id="facilities" className="section">
+      {school.facilities.length > 0 && <section id="facilities" className="section">
         <div className="wrap">
           <SectionTitle title={t("হাতে-কলমে, হেসে-খেলে")} />
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {school.facilities.map((f, i) => (
-              <article key={f.title} data-reveal style={{ ...order(i), background: SOFT[(i + 3) % 4] }} className={`group grid overflow-hidden rounded-[2.5rem] ${i === 0 ? "items-center md:col-span-2 md:grid-cols-[1.5fr_1fr]" : "content-start"}`}>
-                <div className="overflow-hidden"><Image src={f.image} alt={f.alt} width={900} height={600} className={`w-full object-cover transition-[scale] duration-700 group-hover:scale-105 ${i === 0 ? "aspect-[3/2] md:aspect-[16/10]" : "aspect-[16/10]"}`} /></div>
+              <article key={i} data-reveal style={{ ...order(i), background: SOFT[(i + 3) % 4] }} className={`group grid overflow-hidden rounded-[2.5rem] ${i === 0 ? "items-center md:col-span-2 md:grid-cols-[1.5fr_1fr]" : "content-start"}`}>
+                {f.image && <div className="overflow-hidden"><Image src={f.image} alt={f.alt} width={900} height={600} className={`w-full object-cover transition-[scale] duration-700 group-hover:scale-105 ${i === 0 ? "aspect-[3/2] md:aspect-[16/10]" : "aspect-[16/10]"}`} /></div>}
                 <div className={i === 0 ? "p-7 md:p-10" : "p-7"}>
                   <h3 className={`font-bold text-brand ${i === 0 ? "text-3xl sm:text-4xl" : "text-3xl"}`}>{f.title}</h3>
                   <p className="mt-2 text-lg">{f.text}</p>
@@ -151,7 +151,7 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       <Wave colour="#14264f" />
       <section id="clubs" className="relative isolate overflow-hidden bg-[#14264f] text-white">
@@ -168,9 +168,9 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
               <path d="M128 12a74 74 0 1 0 44 112A62 62 0 0 1 128 12Z" fill="#ffe28a" />
               <path d="M84 72q7-7 14 0M84 108q14 12 27 1" stroke="#9a6b12" strokeWidth="5" strokeLinecap="round" fill="none" /><circle cx="76" cy="96" r="7" fill="#ffa877" /><circle cx="106" cy="46" r="5" fill="#e5484d" />
             </svg>
-            <h3 className="mt-4 text-xl font-bold">{t("সাপ্তাহিক আসর")}</h3>
-            <ul className="mt-2 divide-y divide-white/20 border-y border-white/20">
-              {school.clubs.map((c) => <li key={c.name} className="flex justify-between gap-4 py-2.5"><span className="text-lg font-semibold">{c.name}</span> <span className="text-white/85">{c.when}</span></li>)}
+            {school.clubs.length > 0 && <h3 className="mt-4 text-xl font-bold">{t("সাপ্তাহিক আসর")}</h3>}
+            <ul className="mt-2 divide-y divide-white/20 border-white/20 not-empty:border-y">
+              {school.clubs.map((c, i) => <li key={i} className="flex justify-between gap-4 py-2.5"><span className="text-lg font-semibold">{c.name}</span> <span className="text-white/85">{c.when}</span></li>)}
             </ul>
           </div>
         </div>
@@ -213,8 +213,8 @@ export function KindergartenHome({ school, t }: { school: School; t: Translate }
         </section>
       )}
 
-      <Telawat />
-      <Anthem />
+      {!school.without?.includes("recitation") && <Telawat />}
+      {!school.without?.includes("anthem") && <Anthem />}
       <Notices school={school} t={t} />
       <Questions school={school} t={t} />
       <Teachers school={school} />

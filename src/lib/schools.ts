@@ -1,11 +1,11 @@
 // Everything a landing page shows comes from a School object.
-// These are demo records; they will move to the database later.
+// These are the demo ones. The rest are in the database: lib/sites.ts.
 
 import type { InstitutionType } from "@/lib/admin/data";
 
 export type Notice = { id: string; day: string; month: string; year: string; title: string; text: string; body: string[] };
 
-type Teacher = { name: string; classes?: string[]; gender: "male" | "female"; role: string; subject: string };
+type Teacher = { name: string; classes?: string[]; gender: "male" | "female"; role: string; subject: string; photo?: string };
 
 /** A branch. Students, staff, fees and results never cross from one to another. */
 export type Campus = {
@@ -30,6 +30,8 @@ export type School = {
   classes: string[];
   campuses: Campus[]; // at least one
   name: string;
+  nameEn?: string;
+  logo?: string;
   tagline: string;
   theme: { brand: string; accent: string; radius: string };
   // scene: an illustration with an empty sky, shown below the words instead of behind them. share: for links on social media, which cannot show an svg.
@@ -50,11 +52,11 @@ export type School = {
   hifz?: { title: string; text: string; stages: { name: string; text: string }[] };
   donation?: { title: string; text: string; funds: { name: string; text: string }[] };
   about: { title: string; paragraphs: string[]; points: string[]; image: string; imageAlt: string };
-  head: { title: string; name: string; role: string; message: string[] };
+  head: { title: string; name: string; role: string; message: string[]; gender?: "male" | "female"; photo?: string };
   levelsIntro: string;
   levels: { name: string; range: string; text: string; subjects: string; arabic?: string; classes?: { name: string; short: string }[] }[]; // arabic: a word to stand over a madrasa's department
   day: { time: string; title: string; text: string; hour?: number }[]; // hour: where the sun stands, when the time is a prayer
-  facilities: { title: string; text: string; image: string; alt: string }[];
+  facilities: { title: string; text: string; image: string; alt: string }[]; // image may be empty, like any list here
   clubs: { name: string; when: string; icon?: "debate" | "science" | "music" | "art" }[];
   year?: { month: string; title: string; exam?: boolean }[]; // the school year, month by month
   gallery: { image: string; caption: string }[];
@@ -63,7 +65,8 @@ export type School = {
   care?: { icon: "pickup" | "staff" | "food" | "talk" | "bed"; title: string; text: string }[];
   bag?: string[];
   faq: { q: string; a: string }[];
-  contact: { address: string; phone: string; phoneHref: string; email: string; hours: string; mapQuery: string };
+  contact: { address: string; phone: string; phoneHref: string; email: string; hours: string; mapQuery: string; whatsapp?: string; facebook?: string }; // whatsapp: 8801XXXXXXXXX
+  without?: ("recitation" | "anthem")[]; // parts of the page this institution does not want
 };
 
 const demoSchool: School = {

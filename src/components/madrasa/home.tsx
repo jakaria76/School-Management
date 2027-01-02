@@ -59,8 +59,8 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
       </section>
       <NoticeTicker slug={school.slug} notices={school.notices.map(({ id, title }) => ({ id, title }))} />
 
-      <section aria-label={t("এক নজরে")} className="wrap overflow-x-clip pt-12 sm:pt-16">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+      {school.facts.length + (school.official?.length ?? 0) > 0 && <section aria-label={t("এক নজরে")} className="wrap overflow-x-clip pt-12 sm:pt-16">
+        <dl className="flex flex-wrap justify-center gap-x-4 gap-y-8 *:w-[calc(50%-0.5rem)] lg:*:w-[calc(25%-0.75rem)]">
           {school.facts.map((f, i) => (
             <div key={f.label} data-reveal style={order(i)} className="flex flex-col-reverse justify-end text-center">
               <dt className="mt-2 text-lg leading-snug text-muted">{f.label}</dt>
@@ -72,8 +72,8 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
             </div>
           ))}
         </dl>
-        {school.official && (
-          <dl data-reveal className="mt-10 grid divide-line border-y border-line max-lg:divide-y sm:max-lg:grid-cols-2 lg:grid-cols-4 lg:divide-x">
+        {school.official && school.official.length > 0 && (
+          <dl data-reveal className="mt-10 grid divide-line border-y border-line max-lg:divide-y sm:max-lg:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:divide-x">
             {school.official.map((o) => (
               <div key={o.label} className="px-4 py-3 text-center">
                 <dt className="text-sm text-muted">{o.label}</dt>
@@ -82,9 +82,9 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
             ))}
           </dl>
         )}
-      </section>
+      </section>}
 
-      <section id="about" className="section">
+      {about.paragraphs.length + about.points.length > 0 && <section id="about" className="section">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
           <div data-reveal className="mx-auto w-full max-w-sm"><ArchPicture src={about.image} alt={about.imageAlt} /></div>
           <div data-reveal style={order(1)}>
@@ -96,7 +96,7 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
             </ul>
           </div>
         </div>
-      </section>
+      </section>}
 
       {verse && (
         <section aria-label={t("আয়াত")} className="border-y-4 border-accent bg-[#fbf4df]">
@@ -110,12 +110,12 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
         </section>
       )}
 
-      <section id="academics" className="section">
+      {school.levels.length > 0 && <section id="academics" className="section">
         <div className="wrap">
           <SectionTitle title={t("শিক্ষা কার্যক্রম")} text={school.levelsIntro} />
           <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {school.levels.map((l, i) => (
-              <li key={l.name} data-reveal style={order(i)} className="group flex flex-col">
+              <li key={i} data-reveal style={order(i)} className="group flex flex-col">
                 <div className="mihrab girih grid aspect-[7/4] place-items-center bg-brand pt-6 text-accent transition-colors duration-300 group-hover:bg-brand-deep sm:aspect-square">
                   <span lang="ar" dir="rtl" aria-hidden className="font-arabic text-5xl leading-[1.8]">{l.arabic}</span>
                 </div>
@@ -131,7 +131,7 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
             ))}
           </ol>
         </div>
-      </section>
+      </section>}
 
       {hifz && (
         <section id="hifz" className="section girih bg-brand text-white">
@@ -140,7 +140,7 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
             <p className="mt-3 max-w-2xl text-lg text-white/90">{hifz.text}</p>
             <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {hifz.stages.map((s, i) => (
-                <li key={s.name} data-reveal style={order(i)}>
+                <li key={i} data-reveal style={order(i)}>
                   <span aria-hidden className="flex items-center gap-3">
                     <span className="star8 grid size-14 shrink-0 place-items-center bg-accent font-display text-xl font-bold text-ink">{t((i + 1).toLocaleString("bn-BD"))}</span>
                     <span className="draw flex-1" />
@@ -155,35 +155,35 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
         </section>
       )}
 
-      <section id="day" className="section">
+      {school.day.length > 0 && <section id="day" className="section">
         <div className="wrap">
           <SectionTitle title={t("ফজর থেকে মাগরিব")} text={t("নামাজের সময় ধরে সাজানো একটি দিন। সময়ে চাপ দিলে সূর্য সেখানে চলে যাবে।")} />
           <SunDay steps={school.day} label={t(`${school.terms.in} একটি দিন`)} />
         </div>
-      </section>
+      </section>}
 
-      <section id="facilities" className="section bg-brand-tint">
+      {school.facilities.length > 0 && <section id="facilities" className="section bg-brand-tint">
         <div className="wrap">
           <SectionTitle title={t("পড়ার জায়গাগুলো")} />
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             {school.facilities.map((f, i) => (
-              <article key={f.title} data-reveal style={order(i)} className="group">
-                <div className="overflow-hidden rounded-t-[999px] rounded-b-lg border-4 border-white shadow-lg"><Image src={f.image} alt={f.alt} width={900} height={600} className="aspect-square w-full object-cover transition-[scale] duration-700 group-hover:scale-105" /></div>
+              <article key={i} data-reveal style={order(i)} className="group">
+                {f.image && <div className="overflow-hidden rounded-t-[999px] rounded-b-lg border-4 border-white shadow-lg"><Image src={f.image} alt={f.alt} width={900} height={600} className="aspect-square w-full object-cover transition-[scale] duration-700 group-hover:scale-105" /></div>}
                 <h3 className="mt-5 text-center text-2xl font-bold text-brand">{f.title}</h3>
                 <p className="mx-auto mt-1 max-w-xs text-center text-muted">{f.text}</p>
               </article>
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section id="clubs" className="section">
+      {school.clubs.length > 0 && <section id="clubs" className="section">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
             <SectionTitle title={t("আসরের পরের আসর")} text={t("পড়ার বাইরে কণ্ঠ, ভাষা আর হাতের কাজের চর্চা।")} />
             <ul className="mt-8 divide-y divide-line border-y border-line">
               {school.clubs.map((c, i) => (
-                <li key={c.name} data-reveal style={order(i)} className="flex flex-wrap items-baseline justify-between gap-x-4 py-4">
+                <li key={i} data-reveal style={order(i)} className="flex flex-wrap items-baseline justify-between gap-x-4 py-4">
                   <h3 className="text-2xl font-semibold">{c.name}</h3>
                   <p className="text-muted">{c.when}</p>
                 </li>
@@ -192,7 +192,7 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
           </div>
           <Image data-reveal src="/demo/bd-calligraphy.svg" alt={t("ক্যালিগ্রাফিতে আরবি শব্দ ইলম, অর্থ জ্ঞান")} width={900} height={600} className="w-full rounded-xl shadow-lg" />
         </div>
-      </section>
+      </section>}
 
       {school.care && (
         <section id="care" className="section bg-[#fbf4df]">
@@ -224,8 +224,8 @@ export function MadrasaHome({ school, t }: { school: School; t: Translate }) {
         </section>
       )}
 
-      <Telawat />
-      <Anthem />
+      {!school.without?.includes("recitation") && <Telawat />}
+      {!school.without?.includes("anthem") && <Anthem />}
       <Questions school={school} t={t} />
       <Notices school={school} t={t} />
       <Pictures school={school} t={t} />

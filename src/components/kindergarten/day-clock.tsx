@@ -35,7 +35,7 @@ export function DayClock({ steps, label }: { steps: Step[]; label: string }) {
           <circle cx="120" cy="124" r="8" fill="var(--color-ink)" />
         </svg>
         {steps.map((s, i) => (
-          <TabsContent key={s.time} value={String(i)} className="swap mt-5">
+          <TabsContent key={i} value={String(i)} className="swap mt-5">
             <p className="font-display text-3xl font-bold text-brand">{s.title}</p>
             <p className="text-lg text-muted">{s.text}</p>
           </TabsContent>
@@ -43,7 +43,7 @@ export function DayClock({ steps, label }: { steps: Step[]; label: string }) {
       </div>
       <TabsList aria-label={label} className="grid h-auto! w-full justify-stretch gap-2 bg-transparent p-0">
         {steps.map((s, i) => (
-          <TabsTrigger key={s.time} value={String(i)} className="h-auto justify-start gap-5 rounded-xl border-line bg-white px-5 py-3 text-left text-lg whitespace-normal text-ink data-[state=active]:border-brand data-[state=active]:bg-brand data-[state=active]:text-white">
+          <TabsTrigger key={i} value={String(i)} className="h-auto justify-start gap-5 rounded-xl border-line bg-white px-5 py-3 text-left text-lg whitespace-normal text-ink data-[state=active]:border-brand data-[state=active]:bg-brand data-[state=active]:text-white">
             <span className="w-16 shrink-0 font-display text-2xl font-bold">{s.time}</span>
             <span className="font-semibold">{s.title}</span>
           </TabsTrigger>

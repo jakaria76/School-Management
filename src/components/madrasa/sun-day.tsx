@@ -31,7 +31,7 @@ export function SunDay({ steps, label }: { steps: School["day"]; label: string }
       <div className="relative isolate overflow-hidden rounded-2xl text-white shadow-lg">
         {steps.map((s, i) => {
           const [top, bottom] = sky(s.hour ?? 12);
-          return <div key={s.time} aria-hidden style={{ background: `linear-gradient(${top}, ${bottom})`, opacity: i === at ? 1 : 0 }} className="absolute inset-0 -z-10 transition-opacity duration-1000" />;
+          return <div key={i} aria-hidden style={{ background: `linear-gradient(${top}, ${bottom})`, opacity: i === at ? 1 : 0 }} className="absolute inset-0 -z-10 transition-opacity duration-1000" />;
         })}
         <svg viewBox="0 0 1000 400" aria-hidden className="block w-full max-sm:-ml-[12%] max-sm:w-[124%] max-sm:max-w-none">
           <g className={`transition-opacity duration-1000 ${dark ? "" : "opacity-0"}`}>
@@ -53,7 +53,7 @@ export function SunDay({ steps, label }: { steps: School["day"]; label: string }
         </svg>
         <div className="-mt-px bg-[#0f2e17] px-5 pb-6 text-center">
           {steps.map((s, i) => (
-            <TabsContent key={s.time} value={String(i)} className="swap">
+            <TabsContent key={i} value={String(i)} className="swap">
               <p className="font-display text-xl font-bold text-accent">{s.time}</p>
               <p className="font-display text-3xl leading-snug font-bold">{s.title}</p>
               <p className="text-lg text-white/90">{s.text}</p>
@@ -63,7 +63,7 @@ export function SunDay({ steps, label }: { steps: School["day"]; label: string }
       </div>
       <TabsList aria-label={label} className="grid h-auto! w-full grid-cols-2 justify-stretch gap-2 bg-transparent p-0 sm:grid-cols-3 lg:grid-cols-6">
         {steps.map((s, i) => (
-          <TabsTrigger key={s.time} value={String(i)} className="h-full flex-col items-start justify-start gap-0 rounded-lg border-line bg-white px-4 py-3 text-left whitespace-normal text-ink data-[state=active]:border-brand data-[state=active]:bg-brand data-[state=active]:text-white">
+          <TabsTrigger key={i} value={String(i)} className="h-full flex-col items-start justify-start gap-0 rounded-lg border-line bg-white px-4 py-3 text-left whitespace-normal text-ink data-[state=active]:border-brand data-[state=active]:bg-brand data-[state=active]:text-white">
             <span className="font-display text-lg leading-snug font-bold">{s.time}</span>
             <span className="text-base font-medium">{s.title}</span>
           </TabsTrigger>

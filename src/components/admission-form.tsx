@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Send } from "lucide-react";
+import { Phone, Send } from "lucide-react";
 import { useT } from "@/lib/i18n/provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,6 +16,14 @@ const field = "h-12 border-input bg-white text-base md:text-base";
 export function AdmissionForm({ classes, campuses, email, phone, schoolName }: { classes: string[]; campuses: string[]; email: string; phone: string; schoolName: string }) {
   const t = useT();
   const [opened, setOpened] = useState(false);
+
+  if (!email) return (
+    <Card className="block p-6 sm:p-8">
+      <h3 className="text-2xl font-bold text-brand">{t("ভর্তির আবেদন")}</h3>
+      <p className="mt-3 text-lg">{t("ভর্তির ফরম ও তথ্যের জন্য অফিসে আসুন অথবা ফোন করুন।")}</p>
+      <Button asChild size="xl" className="mt-6 w-full"><a href={`tel:${phone}`}><Phone aria-hidden /> {phone}</a></Button>
+    </Card>
+  );
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

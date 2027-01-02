@@ -20,7 +20,7 @@ export function ClassStairs({ levels, label }: { levels: Level[]; label: string 
       <div aria-live="polite" className="grid px-5 pt-6 sm:px-10 sm:pt-9">
         {/* All are laid in one place, so the board keeps the height of the longest. */}
         {levels.map((level, l) => (
-          <div key={level.name} className={`col-start-1 row-start-1 ${l === open ? "" : "invisible"}`}>
+          <div key={l} className={`col-start-1 row-start-1 ${l === open ? "" : "invisible"}`}>
             <div key={l === open ? "open" : "shut"} className="swap">
               <p className="text-lg text-accent">{l === open ? name : level.range}</p>
               <h3 className="font-display text-4xl font-bold sm:text-5xl">{level.name}</h3>
@@ -35,7 +35,7 @@ export function ClassStairs({ levels, label }: { levels: Level[]; label: string 
       <div role="group" aria-label={label} className="mt-8 flex items-end gap-0.5 px-2 sm:gap-1.5 sm:px-10">
         {stairs.map((s, i) => (
           <button
-            key={s.name}
+            key={i}
             type="button"
             aria-pressed={i === at}
             aria-label={s.name}

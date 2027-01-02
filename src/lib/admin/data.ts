@@ -1,3 +1,6 @@
+import type { Info } from "@/lib/panel/form";
+import { demoRecord } from "./demo-record";
+
 // Types, demo records and calculations for the super admin panel.
 // The records will come from the database later; the shapes should carry over.
 
@@ -65,9 +68,11 @@ export type Institution = {
   paidUntil: string | null; // last paid month, YYYY-MM; null while on trial
   campuses: AdminCampus[]; // at least one
   features: Feature[];
+  info?: Info; // the rest of the record, by the keys in record.ts
+  site?: boolean; // its public page is in the database
 };
 
-export type Payment = { id: string; institutionId: string; month: string; amount: number; date: string; method: string };
+export type Payment = { id: string; institutionId: string; month: string; amount: number; date: string; method: string; ref?: string }; // ref: transaction or cheque number
 export type Notice = { id: string; date: string; audience: InstitutionType | "all"; title: string; text: string };
 export type Ticket = {
   id: string;
@@ -93,7 +98,7 @@ export const TODAY = "2026-12-31";
 export const THIS_MONTH = TODAY.slice(0, 7);
 
 // Paths the app itself uses, so no school may take them as its address.
-const RESERVED = ["admin", "api", "login", "demo", "www", "app", "support", "help", "public"];
+const RESERVED = ["pictures", "admin", "api", "login", "demo", "www", "app", "support", "help", "public"];
 
 export function slugProblem(slug: string, institutions: Institution[]) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return "শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও মাঝে হাইফেন দিন। যেমন: abc-school";
@@ -183,6 +188,7 @@ const institutions: Institution[] = rows.map(([slug, name, type, address, headNa
   phone: `01700-0000${10 + i}`,
   headPhone: `01800-0000${10 + i}`,
   features: planFeatures(plans.find((p) => p.id === planId)!, type),
+  info: demoRecord(slug, type, i, joined, students, teachers, METHODS[i % METHODS.length]),
 }));
 
 // One payment per month from joining until paidUntil, so income and dues agree.

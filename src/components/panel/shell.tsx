@@ -24,7 +24,7 @@ export type MenuGroup = { title: string; links: { to: string; label: string; ico
 export function PanelShell({ role, children }: { role: "head" | "teacher" | "student"; children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
-  const { school, home: headHome, teacherHome, head, me, madrasa, gradedGroups, hifzGroup, groups: classes, isTaken, closedToday, tests, exams, ready, leaves, results, reset, small, viewer, viewers, setViewer, students, studentHome, studentLeaves, homework, isDone, campus, multi, visiting, switchCampus, teacherChoices, setTeacher } = usePanel();
+  const { school, home: headHome, teacherHome, head, me, madrasa, gradedGroups, hifzGroup, groups: classes, isTaken, closedToday, tests, exams, ready, leaves, results, reset, small, viewer, studentHome, studentLeaves, homework, isDone, campus, multi, visiting, switchCampus } = usePanel();
   const home = { head: headHome, teacher: teacherHome, student: studentHome }[role];
   const person = role === "head" ? head : role === "teacher" ? me : viewer && { ...viewer, role: `${classLabel(viewer.className)} (${viewer.section}), রোল ${num(viewer.roll)}` };
   const isMain = campus.id === school.campuses[0].id;
@@ -133,14 +133,6 @@ export function PanelShell({ role, children }: { role: "head" | "teacher" | "stu
 
   const box = useAlerts(role);
 
-  const campusPicker = multi && !visiting && (
-    <label className="mb-3 block font-medium text-ink">
-      ডেমো: অন্য ব্রাঞ্চ হিসেবে দেখুন
-      <select value={campus.id} onChange={(e) => { switchCampus(e.target.value); router.push(home); }} className="field min-h-11 px-2">
-        {school.campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>
-    </label>
-  );
   return (
     <Frame
       school={school}
@@ -162,26 +154,9 @@ export function PanelShell({ role, children }: { role: "head" | "teacher" | "stu
         role={person?.role ?? ""}
         avatar={person ? <Avatar islamic={madrasa} gender={person.gender} photo={person.info?.photo} className="size-11" /> : <span className={roundButton}><UserRound size={20} aria-hidden /></span>}
         place={school.slug}
-        as={role}
-        login={`/${school.slug}/login?role=${role}`}
         phoneOnly={<LangButton className="w-full justify-start gap-3 hover:bg-brand-tint" />}
         profile={!person || !ready ? undefined : role === "student" ? `${home}/profile` : role === "head" ? `${home}/teachers/${head.id}` : undefined}
       />}
-      demo={<>{campusPicker}{role === "teacher" && teacherChoices.length > 1 && (
-        <label className="mb-3 block font-medium text-ink">
-          ডেমো: অন্য শিক্ষক হিসেবে দেখুন
-          <select value={me.id} onChange={(e) => { setTeacher(e.target.value); router.push(home); }} className="field min-h-11 px-2">
-            {teacherChoices.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-          </select>
-        </label>
-      )}{role === "student" && viewers.length > 1 && (
-                <label className="mb-3 block font-medium text-ink">
-                  ডেমো: অন্য শিক্ষার্থী হিসেবে দেখুন
-                  <select value={viewer.id} onChange={(e) => { setViewer(e.target.value); router.push(home); }} className="field min-h-11 px-2">
-                    {students.filter((s) => viewers.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.className} ({s.section}), {s.name}</option>)}
-                  </select>
-                </label>
-              )}</>}
       bar={<>
           {role === "student" ? <p className="mr-auto font-display text-lg leading-tight font-semibold max-lg:line-clamp-2 lg:hidden">{school.name}</p> : <form
             role="search"
@@ -203,10 +178,7 @@ export function PanelShell({ role, children }: { role: "head" | "teacher" | "stu
       {campus.closed ? (
         <><PageHead title="ব্রাঞ্চটি বন্ধ আছে" /><Card><p>এই ব্রাঞ্চের কেউ এখন কাজ করতে পারবেন না। তথ্য জমা আছে। চালু করতে সফটওয়্যারের সাপোর্টে যোগাযোগ করুন।</p></Card></>
       ) : !person ? (
-        <><PageHead title={role === "teacher" ? "এখনো কোনো শিক্ষক নেই" : "এখনো কোনো শিক্ষার্থী নেই"} /><Card>
-          <p>{campus.name} নতুন। আগে {school.terms.headOf} প্যানেল থেকে {role === "teacher" ? "শিক্ষক" : "শিক্ষার্থী"} যোগ করুন।</p>
-          <Link href={`${headHome}/${role === "teacher" ? "teachers" : "students"}`} className="btn-sm btn-brand mt-4">{school.terms.headOf} প্যানেলে যান</Link>
-        </Card></>
+        <><PageHead title="আপনার তথ্য পাওয়া যায়নি" /><Card><p>এই ব্রাঞ্চের তালিকায় এখন আপনার নাম নেই। {school.terms.of} অফিসে যোগাযোগ করুন।</p></Card></>
       ) : children}
     </Frame>
   );
@@ -248,12 +220,11 @@ type FrameProps = {
   bar?: React.ReactNode; // left part of the header
   account?: React.ReactNode; // at its end
   banner?: React.ReactNode;
-  demo?: React.ReactNode; // demo-only controls above the reset button
   children: React.ReactNode;
 };
 
 /** Sidebar, header and page area, shared by every panel. */
-export function Frame({ school, home, place, person, Avatar, menu, ready, reset, bar, account, banner, demo, children }: FrameProps) {
+export function Frame({ school, home, place, person, Avatar, menu, ready, reset, bar, account, banner, children }: FrameProps) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [folded, setFolded] = useState(false); // large screens only
@@ -299,7 +270,6 @@ export function Frame({ school, home, place, person, Avatar, menu, ready, reset,
           ))}
         </nav>
         <div className="border-t border-line p-4 text-sm text-muted">
-          {demo}
           <p>ডেমো তথ্য। পরিবর্তন শুধু এই ব্রাউজারে থাকে।</p>
           <button type="button" onClick={() => ask("আপনার করা সব পরিবর্তন মুছে শুরুর ডেমো ফিরে আসবে। ফেরাবেন?") && reset()} className="inline-flex min-h-9 items-center gap-1.5 font-medium text-brand hover:underline">
             <RotateCcw size={15} aria-hidden /> শুরুর অবস্থায় ফেরান

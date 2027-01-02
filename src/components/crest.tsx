@@ -1,4 +1,6 @@
-export function Crest({ className = "", crescent = false }: { className?: string; crescent?: boolean }) {
+/** The institution's own logo, or a crest in its colours. */
+export function Crest({ className = "", crescent = false, logo }: { className?: string; crescent?: boolean; logo?: string }) {
+  if (logo) return <img src={logo} alt="" className={`rounded-md bg-white object-contain ${className}`} />;
   return (
     <svg viewBox="0 0 48 54" className={className} aria-hidden="true">
       <path d="M3 4h42v26c0 11-9 18-21 23C12 48 3 41 3 30Z" fill="var(--brand)" stroke="var(--accent)" strokeWidth="3" />

@@ -2,13 +2,13 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { adminAlerts } from "@/lib/panel/alerts";
-import { billFor, demoData, nextMonth, planFeatures, THIS_MONTH, TODAY, type AdminCampus, type AdminData, type Institution, type Notice, type Plan } from "./data";
+import { billFor, demoData, nextMonth, planFeatures, THIS_MONTH, TODAY, type AdminCampus, type AdminData, type Institution, type Notice, type Payment, type Plan } from "./data";
 
 // Demo storage: changes live in this browser only. Each action below becomes a
 // server action with its own permission check once the database exists.
 export const ADMIN_KEY = "admin-demo-v1";
 
-export type InstitutionInput = Pick<Institution, "slug" | "name" | "type" | "address" | "phone" | "headName" | "headPhone" | "planId">;
+export type InstitutionInput = Pick<Institution, "slug" | "name" | "type" | "address" | "phone" | "headName" | "headPhone" | "planId" | "info" | "site">;
 
 export type CampusInput = Pick<AdminCampus, "name" | "address" | "headName" | "headPhone" | "headGender">;
 
@@ -21,6 +21,7 @@ const withCampuses = (saved: Saved): AdminData => ({
   institutions: saved.institutions.map((i) => ({
     ...i,
     headName: FORMER_OWNERS.includes(i.headName) ? (demoData.institutions.find((d) => d.id === i.id)?.headName ?? i.headName) : i.headName,
+    info: i.info ?? demoData.institutions.find((d) => d.id === i.id)?.info,
     campuses: i.campuses?.map((c) => ({ ...c, name: c.name.replace("ক্যাম্পাস", "ব্রাঞ্চ") })) ?? demoData.institutions.find((d) => d.id === i.id)?.campuses ?? [
       { id: "main", name: "মূল ব্রাঞ্চ", address: i.address, headName: i.headName, headPhone: i.headPhone, students: i.students ?? 0, teachers: i.teachers ?? 0, from: i.joined.slice(0, 7), until: null },
     ],
@@ -43,6 +44,7 @@ export function writeAdmin(data: AdminData) {
     // Changes still work until the page is closed.
   }
 }
+const genderOf = (input: InstitutionInput): AdminCampus["headGender"] => (input.info?.headGender === "মহিলা" ? "female" : "male");
 export const newCampus = (input: CampusInput): AdminCampus => ({ ...input, id: crypto.randomUUID(), students: 0, teachers: 0, from: THIS_MONTH, until: null });
 
 function useAdminStore() {
@@ -81,14 +83,14 @@ function useAdminStore() {
     addInstitution(input: InstitutionInput) {
       const id = newId();
       const features = planFeatures(data.plans.find((p) => p.id === input.planId)!, input.type);
-      const created: Institution = { ...input, id, features, status: "trial", joined: TODAY, paidUntil: null, campuses: [{ id: "main", name: "মূল ব্রাঞ্চ", address: input.address, headName: input.headName, headPhone: input.headPhone, students: 0, teachers: 0, from: THIS_MONTH, until: null }] };
+      const created: Institution = { ...input, id, features, status: "trial", joined: TODAY, paidUntil: null, campuses: [{ id: "main", name: "মূল ব্রাঞ্চ", address: input.address, headName: input.headName, headPhone: input.headPhone, headGender: genderOf(input), students: 0, teachers: 0, from: THIS_MONTH, until: null }] };
       setData((d) => ({ ...d, institutions: [created, ...d.institutions] }));
       return id;
     },
     // With a single campus, the institution's details are that campus's details.
     updateInstitution(id: string, input: InstitutionInput) {
       patch(id, input);
-      setCampuses(id, (list) => (list.length > 1 ? list : [{ ...list[0], address: input.address, headName: input.headName, headPhone: input.headPhone }]));
+      setCampuses(id, (list) => (list.length > 1 ? list : [{ ...list[0], address: input.address, headName: input.headName, headPhone: input.headPhone, headGender: genderOf(input) }]));
     },
     addCampus: (id: string, input: CampusInput) => setCampuses(id, (list) => [...list, newCampus(input)]),
     updateCampus: (id: string, campusId: string, input: CampusInput) => setCampuses(id, (list) => list.map((c) => (c.id === campusId ? { ...c, ...input } : c))),
@@ -100,12 +102,12 @@ function useAdminStore() {
       patch(id, { planId, features: planFeatures(data.plans.find((p) => p.id === planId)!, type) });
     },
     // Paying for a trial starts the subscription. It never lifts a suspension.
-    recordPayment(inst: Institution, method: string) {
+    recordPayment(inst: Institution, { method, date, ref }: Pick<Payment, "method" | "date" | "ref">) {
       const month = nextMonth(inst);
       const amount = billFor(inst, month, data.plans.find((p) => p.id === inst.planId)!.price);
       setData((d) => ({
         ...d,
-        payments: [{ id: newId(), institutionId: inst.id, month, amount, date: TODAY, method }, ...d.payments],
+        payments: [{ id: newId(), institutionId: inst.id, month, amount, date, method, ref }, ...d.payments].sort((a, b) => b.date.localeCompare(a.date)),
         institutions: d.institutions.map((i) =>
           i.id === inst.id ? { ...i, paidUntil: month, status: i.status === "trial" ? "active" : i.status } : i,
         ),

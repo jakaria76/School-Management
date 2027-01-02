@@ -1,7 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { asLang, LANG_COOKIE } from "./lang";
-import { getSchool, type School } from "@/lib/schools";
+import type { School } from "@/lib/schools";
+import { pageFor } from "@/lib/sites";
 import { translateAll, translator, type Translate } from "./translate";
 
 export const getLang = async () => asLang((await cookies()).get(LANG_COOKIE)?.value);
@@ -16,6 +17,7 @@ export async function getT(): Promise<Translate> {
 
 /** A school's own words in the visitor's language. For pages to read only: the panels work with the records as written. */
 export async function shownSchool(slug: string): Promise<School | undefined> {
-  const school = getSchool(slug);
-  return school && translateAll(school, await getT());
+  const t = await getT(); // first: reading the cookie keeps these pages from being made while building
+  const school = await pageFor(slug);
+  return school && translateAll(school.nameEn && (await getLang()) === "en" ? { ...school, name: school.nameEn } : school, t);
 }

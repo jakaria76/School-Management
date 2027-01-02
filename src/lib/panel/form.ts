@@ -5,16 +5,34 @@ export type Info = Record<string, string>; // answers by field key; unanswered o
 export type Field = {
   key: string;
   label: string;
-  kind?: "text" | "date" | "phone" | "number" | "digits" | "select" | "photo" | "area" | "checks" | "email" | "url";
+  kind?: "text" | "date" | "phone" | "number" | "digits" | "select" | "photo" | "area" | "checks" | "email" | "url" | "colours" | "rows";
   options?: string[];
+  groups?: [string, string[]][]; // options of a long select, under headings
   required?: boolean;
   hint?: string;
   pattern?: string; // for digits
   min?: number; // for number
-  max?: number;
+  max?: number; // for number; for area the most letters; for rows the most rows
+  future?: boolean; // a date that may lie ahead
+  columns?: Field[]; // for rows: what each row asks
+  add?: string; // for rows: the button's words
+  large?: boolean; // a picture shown big, so kept big
   wide?: boolean;
+  whole?: boolean; // a picture kept uncut, such as a logo
+  wanted?: boolean; // may be left for later, but the record is not complete without it
 };
-export type Section = { id: string; title: string; note?: string; half?: boolean; fields: Field[] };
+export type Section = { id: string; title: string; note?: string; half?: boolean; fields: Field[]; sample?: Info }; // sample: words to start from
+
+/** One line of a list answer, such as a teacher or a notice. The list is kept as JSON. */
+export type Row = Record<string, string>;
+export function rowsOf(answer?: string): Row[] {
+  try {
+    const list = JSON.parse(answer || "[]");
+    return Array.isArray(list) ? list.filter((r) => r && typeof r === "object") : [];
+  } catch {
+    return [];
+  }
+}
 
 export const CHECK_BREAK = " | "; // between the ticked options of one answer
 
