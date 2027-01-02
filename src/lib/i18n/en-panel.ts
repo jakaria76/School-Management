@@ -26,7 +26,6 @@ export const panel: Words = {
   "যেভাবে শুরু হবে": "How to get started",
   "সাধারণ প্রশ্ন": "Frequently asked questions",
   "আপনার প্রতিষ্ঠানের জন্য ডেমো চান": "Ask for a demo for your institution",
-  "প্রতিষ্ঠানের কথা জানান। কোন প্যাকেজ আপনার জন্য ঠিক হবে, তা নিয়ে কথা বলে নেব।": "Tell us about your institution, and we will talk through which plan suits you.",
   "ফুটার মেনু": "Footer menu",
   "স্কুলে": "at school",
   "প্রধান শিক্ষকের": "Head Teacher's",

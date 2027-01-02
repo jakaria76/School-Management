@@ -17,6 +17,15 @@ export function Header() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [open]);
+  // The section being read is marked in the menu.
+  const [here, setHere] = useState("");
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) setHere((now) => (isIntersecting ? target.id : now === target.id ? "" : now));
+    }, { rootMargin: "-45% 0px -54% 0px" });
+    for (const [id] of siteLinks) { const el = document.getElementById(id); if (el) observer.observe(el); }
+    return () => observer.disconnect();
+  }, []);
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="site-wrap flex h-18 items-center justify-between gap-4">
@@ -25,7 +34,7 @@ export function Header() {
           <span><span className="block font-display text-xl leading-tight font-bold text-brand">{t(company.name)}</span><span className="block text-sm leading-snug text-muted">{t(company.tagline)}</span></span>
         </Link>
         <nav aria-label={t("প্রধান মেনু")} className="hidden items-center gap-6 xl:flex">
-          {siteLinks.map(([id, label]) => <a key={id} href={`#${id}`} className="nav-link py-2 font-medium">{t(label)}</a>)}
+          {siteLinks.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={here === id ? "location" : undefined} className="nav-link py-2 font-medium">{t(label)}</a>)}
           <span className="ml-2 flex items-center gap-2">
             <LangButton className="text-brand hover:bg-brand-tint" />
             {/* Everyone logs in on their own institution's site, so this leads to the list of them. */}
@@ -47,6 +56,7 @@ export function Header() {
           </div>
         </nav>
       )}
+      <div aria-hidden className="scroll-progress absolute inset-x-0 -bottom-px h-[3px] origin-left bg-accent" />
     </header>
   );
 }

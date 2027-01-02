@@ -7,3 +7,6 @@ out/
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# The long clips the anthem video is cut from (1.2 GB)
+/public/demo/anthem-video/

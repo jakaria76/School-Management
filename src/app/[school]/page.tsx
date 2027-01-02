@@ -1,78 +1,102 @@
 import Image from "next/image";
-import Link from "next/link";
-import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, ChevronDown, Phone } from "lucide-react";
-import { AdmissionForm } from "@/components/admission-form";
-import { CampusContact } from "@/components/campus-contact";
-import { Gallery } from "@/components/gallery";
+import { ArrowRight, Atom, Check, Mic, Music, Palette } from "lucide-react";
+import { Anthem } from "@/components/anthem";
+import { Telawat } from "@/components/telawat";
+import { KindergartenHome } from "@/components/kindergarten/home";
+import { MadrasaHome } from "@/components/madrasa/home";
 import { CountUp } from "@/components/motion";
-import { NoticeList } from "@/components/notice-list";
 import { NoticeTicker } from "@/components/notice-ticker";
+import { ClassStairs } from "@/components/school/class-stairs";
+import { DayWalk } from "@/components/school/day-walk";
 import { SchoolShell } from "@/components/school-shell";
-import { TeacherMarquee } from "@/components/teacher-marquee";
+import { Admission, Contact, Events, Notices, order, Pictures, Questions, Teachers } from "@/components/school-sections";
+import { SectionTitle } from "@/components/section-title";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { getT, shownSchool } from "@/lib/i18n/server";
 
-// Position in a row, used to stagger the reveal animation.
-const order = (i: number) => ({ "--i": i }) as CSSProperties;
+const CLUB_ICONS = { debate: Mic, science: Atom, music: Music, art: Palette };
+// The colours of a rickshaw's painted plates.
+const CLUB_COLOURS = ["#b3202c", "#0f6b4f", "#1f4f9c", "#8a2a6b"];
 
 export default async function SchoolPage({ params }: { params: Promise<{ school: string }> }) {
   const t = await getT();
   const school = await shownSchool((await params).school);
   if (!school) notFound();
-  const { hero, admission, about, head, contact } = school;
+  if (school.type === "kindergarten") return <KindergartenHome school={school} t={t} />;
+  if (school.type === "madrasa") return <MadrasaHome school={school} t={t} />;
+  const { hero, admission, about } = school;
+  const heroActions = (
+    <>
+      {admission.open && (
+        <Button asChild variant="accent" size="xl">
+          <a href="#admission">{t(`${admission.session} সালে ভর্তির আবেদন`)} <ArrowRight aria-hidden /></a>
+        </Button>
+      )}
+      <Button asChild variant="outline" size="xl" className={hero.scene ? "" : "border-white/70 bg-transparent text-white hover:border-white hover:bg-white hover:text-brand"}>
+        <a href="#contact">{t(`${school.terms.place} ঘুরে দেখুন`)}</a>
+      </Button>
+    </>
+  );
 
   return (
     <SchoolShell school={school}>
-        <section className="relative isolate overflow-hidden bg-brand-deep text-white">
-          <Image src={hero.image} alt="" fill preload sizes="100vw" className="hero-image -z-20 object-cover" />
-          <div className="absolute inset-0 -z-10 bg-brand-deep/75 md:bg-transparent md:bg-gradient-to-r md:from-brand-deep md:via-brand-deep/85 md:to-brand-deep/10" />
-          <div className="wrap py-20 sm:py-28 lg:py-36">
-            <div className="hero-text max-w-2xl">
-              <h1 className="text-4xl font-bold sm:text-5xl lg:text-6xl lg:leading-[1.25]">{hero.title}</h1>
-              <p className="mt-6 max-w-xl text-lg text-white/95">{hero.text}</p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                {admission.open && (
-                  <a href="#admission" className="btn btn-accent">
-                    {t(`${admission.session} সালে ভর্তির আবেদন`)} <ArrowRight size={18} aria-hidden />
-                  </a>
-                )}
-                <a href="#contact" className="btn border border-white/70 hover:bg-white hover:text-brand">{t(`${school.terms.place} ঘুরে দেখুন`)}</a>
+        {hero.scene ? (
+          <section className="overflow-hidden bg-gradient-to-b from-[#cfe7f5] to-[#fff3dc]">
+            <div className="wrap hero-text relative z-10 flex flex-col items-center pt-8 text-center sm:pt-10">
+              <h1 className="max-w-4xl text-4xl leading-[1.35] font-bold text-brand sm:text-5xl sm:leading-[1.35]">{hero.title}</h1>
+              <p className="mt-3 max-w-2xl text-lg">{hero.text}</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">{heroActions}</div>
+            </div>
+            {/* The top third of the picture is empty sky, which the words above stand in. */}
+            <Image src={hero.image} alt={hero.imageAlt ?? ""} width={1600} height={720} preload className="relative left-1/2 -mt-26 w-full max-w-none min-w-[56rem] -translate-x-1/2 lg:-mt-[13%]" />
+          </section>
+        ) : (
+          <section className="relative isolate overflow-hidden bg-brand-deep text-white">
+            <Image src={hero.image} alt="" fill preload sizes="100vw" className="hero-image -z-20 object-cover" />
+            <div className="absolute inset-0 -z-10 bg-brand-deep/75 md:bg-transparent md:bg-gradient-to-r md:from-brand-deep md:via-brand-deep/85 md:to-brand-deep/10" />
+            <div className="wrap py-20 sm:py-28 lg:py-36">
+              <div className="hero-text max-w-2xl">
+                <h1 className="text-4xl font-bold sm:text-5xl lg:text-6xl lg:leading-[1.25]">{hero.title}</h1>
+                <p className="mt-6 max-w-xl text-lg text-white/95">{hero.text}</p>
+                <div className="mt-9 flex flex-wrap gap-3">{heroActions}</div>
               </div>
             </div>
-          </div>
-        </section>
-
-        <NoticeTicker slug={school.slug} notices={school.notices.map(({ id, title }) => ({ id, title }))} />
-
-        <section aria-label={t("এক নজরে")} className="border-b border-line">
-          <dl className="wrap grid grid-cols-2 gap-y-6 py-8 lg:grid-cols-4">
-            {school.facts.map((f) => (
-              <div key={f.label} className="flex flex-col-reverse border-l-4 border-accent pl-4">
-                <dt className="leading-snug text-muted">{f.label}</dt>
-                <dd className="font-display text-2xl leading-tight min-[360px]:text-3xl font-bold text-brand">{f.count ? <CountUp to={f.count} /> : f.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        {school.verse && (
-          <section aria-label={t("আয়াত")} className="bg-brand-tint">
-            <figure className="wrap py-10 text-center sm:py-12">
-              <blockquote>
-                <p lang="ar" dir="rtl" className="font-arabic text-4xl leading-loose text-brand sm:text-5xl sm:leading-loose">{school.verse.arabic}</p>
-                <p className="mt-2 text-lg font-medium sm:text-xl">{school.verse.meaning}</p>
-              </blockquote>
-              <figcaption className="mt-1 text-muted">{school.verse.source}</figcaption>
-            </figure>
           </section>
         )}
 
+        <NoticeTicker slug={school.slug} notices={school.notices.map(({ id, title }) => ({ id, title }))} />
+
+        <section aria-label={t("এক নজরে")} className="wrap pt-12 sm:pt-16">
+          <Card data-reveal className="gap-0 overflow-hidden py-0">
+            <dl className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+              {school.facts.map((f) => (
+                <div key={f.label} className="flex flex-col-reverse justify-end bg-white px-4 py-6 text-center">
+                  <dt className="leading-snug text-muted">{f.label}</dt>
+                  <dd className="font-display text-4xl leading-tight font-bold text-brand sm:text-5xl sm:leading-tight">{f.count ? <CountUp to={f.count} /> : f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {school.official && (
+              <dl className="grid gap-px border-t border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+                {school.official.map((o) => (
+                  <div key={o.label} className="flex flex-wrap justify-between gap-x-3 bg-brand-tint px-4 py-3 lg:flex-col lg:items-center">
+                    <dt className="text-sm text-muted">{o.label}</dt>
+                    <dd className="font-semibold">{o.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </Card>
+        </section>
+
         <section id="about" className="section">
           <div className="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <Image data-reveal src={about.image} alt={about.imageAlt} width={1800} height={1200} sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-md object-cover" />
+            <Image data-reveal src={about.image} alt={about.imageAlt} width={1800} height={1200} sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[3/2] w-full rounded-xl object-cover shadow-lg" />
             <div data-reveal style={order(1)}>
               <h2 className="title">{about.title}</h2>
+              <span aria-hidden className="stitch mt-3" />
               {about.paragraphs.map((p) => <p key={p} className="mt-5 text-lg text-muted">{p}</p>)}
               <ul className="mt-7 space-y-3">
                 {about.points.map((p) => (
@@ -85,220 +109,81 @@ export default async function SchoolPage({ params }: { params: Promise<{ school:
           </div>
         </section>
 
-        <section id="notices" className="section bg-brand-tint">
-          <div className="wrap grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
-            <div>
-              <h2 className="title">{t("নোটিশ বোর্ড")}</h2>
-              <NoticeList slug={school.slug} notices={school.notices.slice(0, 4)} />
-              <Link href={`/${school.slug}/notices`} className="btn btn-brand mt-7">
-                {t("সব নোটিশ দেখুন")} <ArrowRight size={18} aria-hidden />
-              </Link>
-            </div>
-            <figure data-reveal className="self-start rounded-md bg-brand p-7 text-white sm:p-9">
-              <h2 className="text-2xl font-bold">{head.title}</h2>
-              <blockquote className="mt-4 space-y-4 text-lg text-white/95">
-                {head.message.map((m) => <p key={m}>{m}</p>)}
-              </blockquote>
-              <figcaption className="mt-6 border-t border-white/30 pt-4">
-                <span className="block text-lg font-semibold">{head.name}</span>
-                <span className="text-white/85">{head.role}</span>
-              </figcaption>
-            </figure>
-          </div>
-        </section>
+        <Notices school={school} t={t} />
 
         <section id="academics" className="section">
           <div className="wrap">
-            <h2 className="title">{t("শিক্ষা কার্যক্রম")}</h2>
-            <p className="mt-3 max-w-2xl text-lg text-muted">{school.levelsIntro}</p>
-            <div className="mt-10 border-t-2 border-brand">
-              {school.levels.map((l) => (
-                <article key={l.name} data-reveal className="grid gap-x-8 gap-y-2 border-b border-line py-7 md:grid-cols-[1fr_1.5fr_1.1fr]">
-                  <div>
-                    <h3 className="text-2xl font-bold">{l.name}</h3>
-                    <p className="font-medium text-brand">{l.range}</p>
-                  </div>
-                  <p className="text-lg">{l.text}</p>
-                  <p className="text-muted">{l.subjects}</p>
-                </article>
-              ))}
-            </div>
+            <SectionTitle title={t("সিঁড়ি বেয়ে দশম শ্রেণি")} text={t("যেকোনো ধাপে চাপ দিন, বোর্ডে সেই শ্রেণির পড়া ভেসে উঠবে।")} />
+            <ClassStairs levels={school.levels} label={t("শিক্ষা কার্যক্রম")} />
           </div>
         </section>
 
-        <section className="section bg-brand text-white">
-          <div className="wrap">
-            <h2 className="text-3xl font-bold sm:text-4xl">{t(`${school.terms.in} একটি দিন`)}</h2>
-            <ol className="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-              {school.day.map((d, i) => (
-                <li key={d.time} data-reveal style={order(i % 3)}>
-                  <span aria-hidden className="draw mb-4" />
-                  <p className="font-display text-3xl font-bold text-accent">{d.time}</p>
-                  <h3 className="mt-1 text-xl font-semibold">{d.title}</h3>
-                  <p className="text-white/90">{d.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <section id="day" className="bg-gradient-to-b pt-16 sm:pt-24 from-white to-[#bfe0f2]">
+          <div className="wrap"><SectionTitle title={t(`${school.terms.in} একটি দিন`)} text={t("সময়ে চাপ দিন, মেয়েটির সঙ্গে স্কুলের দিনটা ঘুরে দেখুন।")} /></div>
+          <DayWalk steps={school.day} label={t(`${school.terms.in} একটি দিন`)} />
         </section>
-
-        {school.hifz && (
-          <section id="hifz" className="section pb-0 sm:pb-0">
-            <div className="wrap">
-              <h2 className="title">{school.hifz.title}</h2>
-              <p className="mt-3 max-w-2xl text-lg text-muted">{school.hifz.text}</p>
-              <ol className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-                {school.hifz.stages.map((s, i) => (
-                  <li key={s.name} data-reveal style={order(i)}>
-                    <span aria-hidden className="flex items-center gap-3">
-                      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand font-display text-xl font-bold text-white">{t((i + 1).toLocaleString("bn-BD"))}</span>
-                      <span className="draw flex-1" />
-                    </span>
-                    <h3 className="mt-4 text-2xl font-bold">{s.name}</h3>
-                    <p className="mt-1 text-muted">{s.text}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </section>
-        )}
 
         <section id="facilities" className="section">
           <div className="wrap">
-            <h2 className="title">{t("ক্লাসরুমের বাইরেও শেখা")}</h2>
-            <div className="mt-10 grid gap-8 md:grid-cols-3">
+            <SectionTitle title={t("ক্লাসরুমের বাইরেও শেখা")} />
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
               {school.facilities.map((f, i) => (
-                <article key={f.title} data-reveal style={order(i)} className="group">
-                  <div className="overflow-hidden rounded-md">
-                    <Image src={f.image} alt={f.alt} width={900} height={600} sizes="(min-width: 768px) 33vw, 100vw" className="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <article key={f.title} data-reveal style={order(i)} className={`group flex flex-col overflow-hidden rounded-xl bg-brand text-white shadow-md ${i === 0 ? "sm:col-span-2 lg:row-span-2" : i === 1 ? "sm:col-span-2" : ""}`}>
+                  <div className={`relative flex-1 overflow-hidden ${i === 0 ? "min-h-60 sm:min-h-96" : i === 1 ? "min-h-60" : "min-h-44"}`}>
+                    <Image src={f.image} alt={f.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className={`object-cover transition-[scale] duration-700 group-hover:scale-105 ${i === 1 ? "object-[50%_85%]" : ""}`} />
                   </div>
-                  <h3 className="mt-4 text-2xl font-bold">{f.title}</h3>
-                  <p className="mt-1 text-muted">{f.text}</p>
+                  <div className="px-5 py-4">
+                    <h3 className="text-2xl font-bold">{f.title}</h3>
+                    <p>{f.text}</p>
+                  </div>
                 </article>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section id="clubs" className="pb-16 sm:pb-24">
-          <div className="wrap">
-            <h2 className="text-2xl font-bold text-brand sm:text-3xl">{t("ক্লাব ও সহশিক্ষা")}</h2>
-            <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">
-              {school.clubs.map((c, i) => (
-                <li key={c.name} data-reveal style={order(i % 2)} className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line py-4">
-                  <h3 className="text-xl font-semibold">{c.name}</h3>
-                  <p className="text-muted">{c.when}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="teachers" className="section bg-brand-tint">
-          <TeacherMarquee teachers={school.campuses.flatMap((c) => c.teachers.map((t) => ({ ...t, campus: school.campuses.length > 1 ? c.name : undefined })))} islamic={school.type === "madrasa"} />
-        </section>
-
-        <section id="gallery" className="section">
-          <div className="wrap">
-            <h2 className="title">{t(`ছবিতে আমাদের ${school.terms.place}`)}</h2>
-            <Gallery items={school.gallery} />
-          </div>
-        </section>
-
-        <section id="events" className="section bg-brand-tint">
-          <div className="wrap">
-            <h2 className="title">{t("সামনের অনুষ্ঠান")}</h2>
-            <ul className="mt-10 grid gap-5 md:grid-cols-3">
-              {school.events.map((e, i) => (
-                <li key={e.title} data-reveal style={order(i)} className="overflow-hidden rounded-md border border-line bg-white">
-                  <p className="flex items-baseline gap-2 bg-brand px-6 py-3 text-white">
-                    <span className="font-display text-3xl font-bold">{e.day}</span> {e.month}
-                  </p>
-                  <div className="p-6">
-                    <h3 className="text-xl font-semibold">{e.title}</h3>
-                    <p className="mt-2 text-muted">{e.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {admission.open && (
-          <section id="admission" className="section bg-brand-deep text-white">
-            <div className="wrap grid gap-12 lg:grid-cols-2 lg:gap-16">
-              <div>
-                <h2 className="text-3xl font-bold sm:text-4xl">{t(`${admission.session} শিক্ষাবর্ষে ভর্তি`)}</h2>
-                <p className="mt-4 text-lg text-white/90">{admission.note}</p>
-                <ol className="mt-8 space-y-6">
-                  {admission.steps.map((s, i) => (
-                    <li key={s.title} data-reveal className="flex gap-4">
-                      <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-display text-lg font-bold text-ink">
-                        {t((i + 1).toLocaleString("bn-BD"))}
-                      </span>
-                      <div>
-                        <h3 className="text-xl font-semibold">{s.title}</h3>
-                        <p className="text-white/90">{s.text}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-                <dl className="mt-9 divide-y divide-white/25 border-y border-white/25">
-                  {admission.dates.map((d) => (
-                    <div key={d.label} className="flex flex-wrap justify-between gap-x-4 py-3">
-                      <dt>{d.label}</dt>
-                      <dd className="font-semibold">{d.date}</dd>
+            <h2 id="clubs" className="mt-16 text-2xl font-bold text-brand sm:text-3xl">{t("ছুটির পরের ক্লাব")}</h2>
+            <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              {school.clubs.map((c, i) => {
+                const Icon = CLUB_ICONS[c.icon ?? "art"];
+                return (
+                  <li key={c.name} data-reveal style={{ ...order(i), background: CLUB_COLOURS[i % 4] }} className="group rounded-xl p-2 text-white">
+                    <div className="flex h-full flex-col items-center rounded-lg border-2 border-dashed border-[#ffd34d] px-2 py-6 sm:px-4 sm:py-7 text-center">
+                      <Icon aria-hidden size={52} strokeWidth={1.6} className="text-[#ffd34d] transition-transform duration-300 group-hover:scale-115 group-hover:-rotate-6" />
+                      <h3 className="mt-3 text-xl font-bold sm:text-2xl">{c.name}</h3>
+                      <p>{c.when}</p>
                     </div>
-                  ))}
-                </dl>
-              </div>
-              <div data-reveal className="self-start">
-                <AdmissionForm classes={admission.classes} email={contact.email} phone={contact.phone} campuses={school.campuses.map((c) => c.name)} schoolName={school.name} />
-              </div>
-            </div>
-          </section>
-        )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
 
-        {school.donation && (
-          <section id="donation" className="section border-b border-line">
-            <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-              <div>
-                <h2 className="title">{school.donation.title}</h2>
-                <p className="mt-4 text-lg text-muted">{school.donation.text}</p>
-                <a href={`tel:${contact.phoneHref}`} className="btn btn-brand mt-7"><Phone size={18} aria-hidden /> {t("দান করতে ফোন করুন")}</a>
-              </div>
-              <ul className="divide-y divide-line border-y border-line">
-                {school.donation.funds.map((f) => (
-                  <li key={f.name} data-reveal className="grid gap-x-6 py-5 sm:grid-cols-[1fr_1.6fr]">
-                    <h3 className="text-xl font-semibold text-brand">{f.name}</h3>
-                    <p>{f.text}</p>
+        <Telawat />
+        <Anthem />
+
+        {school.year && (
+          <section id="year" className="section">
+            <div className="wrap">
+              <SectionTitle title={t("বছরজুড়ে স্কুল")} text={t("জানুয়ারির নতুন বই থেকে ডিসেম্বরের ফল, এক নজরে শিক্ষাবর্ষ।")} />
+              <ol className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+                {school.year.map((m, i) => (
+                  <li key={m.month} data-reveal style={order(i % 6)} className="overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg">
+                    <p className={`px-4 py-1.5 font-semibold ${m.exam ? "bg-accent text-ink" : "bg-brand text-white"}`}>{m.month}</p>
+                    <p className="px-4 py-4 font-display text-xl leading-snug font-bold">{m.title}</p>
                   </li>
                 ))}
-              </ul>
+              </ol>
+              <p className="mt-4 flex items-center gap-2 text-muted"><span aria-hidden className="size-4 rounded-sm bg-accent" /> {t("পরীক্ষার মাস")}</p>
             </div>
           </section>
         )}
 
-        <section id="faq" className="section">
-          <div className="wrap grid gap-8 lg:grid-cols-[1fr_1.8fr]">
-            <h2 className="title">{t("অভিভাবকদের সাধারণ প্রশ্ন")}</h2>
-            <div className="border-t border-line">
-              {school.faq.map((f) => (
-                <details key={f.q} className="group border-b border-line">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                    {f.q}
-                    <ChevronDown className="shrink-0 text-brand transition-transform group-open:rotate-180" aria-hidden />
-                  </summary>
-                  <p className="pb-6 text-muted">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Teachers school={school} />
+        <Pictures school={school} t={t} />
+        <Events school={school} t={t} />
+        <Admission school={school} t={t} />
 
-        <section id="contact" className="section bg-brand-tint">
-          <CampusContact name={school.name} campuses={school.campuses.map(({ teachers: _, ...c }) => c)} email={contact.email} hours={contact.hours} />
-        </section>
+        <Questions school={school} t={t} />
+        <Contact school={school} />
     </SchoolShell>
   );
 }
