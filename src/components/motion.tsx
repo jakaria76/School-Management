@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n/provider";
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,8 +40,9 @@ const digits = (n: number, bangla: boolean) => n.toLocaleString(bangla ? "bn-BD"
 export function CountUp({ to }: { to: number }) {
   const bangla = useLang() === "bn";
   const [value, setValue] = useState(to);
+  const place = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (reduced()) return;
+    if (reduced() || !place.current) return;
     let frame = 0;
     let start = 0;
     const tick = (now: number) => {
@@ -50,11 +51,18 @@ export function CountUp({ to }: { to: number }) {
       setValue(Math.round(to * (1 - (1 - t) ** 3)));
       if (t < 1) frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    // Counts when it comes into view, not before.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      frame = requestAnimationFrame(tick);
+    });
+    observer.observe(place.current);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       setValue(to);
     };
   }, [to]);
-  return <>{digits(value, bangla)}</>;
+  return <span ref={place} className="tabular-nums">{digits(value, bangla)}</span>;
 }

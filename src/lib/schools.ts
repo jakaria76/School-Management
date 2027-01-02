@@ -32,7 +32,9 @@ export type School = {
   name: string;
   tagline: string;
   theme: { brand: string; accent: string; radius: string };
-  hero: { title: string; text: string; image: string };
+  // scene: an illustration with an empty sky, shown below the words instead of behind them. share: for links on social media, which cannot show an svg.
+  hero: { title: string; text: string; image: string; scene?: boolean; imageAlt?: string; share?: string };
+  official?: { label: string; value: string }[]; // EIIN, board and the like
   admission: {
     open: boolean;
     session: string;
@@ -50,12 +52,16 @@ export type School = {
   about: { title: string; paragraphs: string[]; points: string[]; image: string; imageAlt: string };
   head: { title: string; name: string; role: string; message: string[] };
   levelsIntro: string;
-  levels: { name: string; range: string; text: string; subjects: string }[];
-  day: { time: string; title: string; text: string }[];
+  levels: { name: string; range: string; text: string; subjects: string; arabic?: string; classes?: { name: string; short: string }[] }[]; // arabic: a word to stand over a madrasa's department
+  day: { time: string; title: string; text: string; hour?: number }[]; // hour: where the sun stands, when the time is a prayer
   facilities: { title: string; text: string; image: string; alt: string }[];
-  clubs: { name: string; when: string }[];
+  clubs: { name: string; when: string; icon?: "debate" | "science" | "music" | "art" }[];
+  year?: { month: string; title: string; exam?: boolean }[]; // the school year, month by month
   gallery: { image: string; caption: string }[];
-  events: { day: string; month: string; title: string; text: string }[];
+  events: { day: string; month: string; title: string; text: string; image?: string }[];
+  // How children are looked after, and what they bring: each morning to a kindergarten, for the hostel to a madrasa.
+  care?: { icon: "pickup" | "staff" | "food" | "talk" | "bed"; title: string; text: string }[];
+  bag?: string[];
   faq: { q: string; a: string }[];
   contact: { address: string; phone: string; phoneHref: string; email: string; hours: string; mapQuery: string };
 };
@@ -96,8 +102,17 @@ const demoSchool: School = {
   hero: {
     title: "আপনার সন্তান শিখবে বুঝে, বড় হবে আত্মবিশ্বাসে",
     text: "শিশু শ্রেণি থেকে দশম শ্রেণি পর্যন্ত জাতীয় পাঠ্যক্রমে পাঠদান। ছোট শ্রেণিকক্ষ, যত্নশীল শিক্ষক আর নিয়মিত অভিভাবক যোগাযোগ।",
-    image: "/demo/campus.jpg",
+    image: "/demo/bd-school.svg",
+    share: "/demo/bd-school.jpg",
+    scene: true,
+    imageAlt: "সকালের সমাবেশে জাতীয় পতাকার সামনে সারিবদ্ধ শিক্ষার্থীরা, পাশে শহীদ মিনার ও কৃষ্ণচূড়া গাছ",
   },
+  official: [
+    { label: "ইআইআইএন (EIIN)", value: "০০০০০০" }, // a sample, like the phone numbers
+    { label: "শিক্ষা বোর্ড", value: "ঢাকা" },
+    { label: "পাঠ্যক্রম", value: "এনসিটিবি, বাংলা মাধ্যম" },
+    { label: "সাপ্তাহিক ছুটি", value: "শুক্র ও শনিবার" },
+  ],
   admission: {
     open: true,
     session: "২০২৭",
@@ -158,8 +173,8 @@ const demoSchool: School = {
       "পিছিয়ে পড়া শিক্ষার্থীদের জন্য আলাদা সহায়তা ক্লাস",
       "প্রতি তিন মাসে অভিভাবক সভা",
     ],
-    image: "/demo/students.jpg",
-    imageAlt: "শ্রেণিকক্ষে বই হাতে শিক্ষার্থীরা",
+    image: "/demo/bd-classroom.svg",
+    imageAlt: "বাংলা ক্লাসে শিক্ষকের সামনে বেঞ্চে বসা শিক্ষার্থীরা",
   },
   head: {
     title: "প্রধান শিক্ষকের কথা",
@@ -172,10 +187,10 @@ const demoSchool: School = {
   },
   levelsIntro: "বয়স অনুযায়ী চারটি ধাপ। প্রতিটি ধাপে শেখার ধরন আলাদা, লক্ষ্যও আলাদা।",
   levels: [
-    { name: "প্রাক-প্রাথমিক", range: "শিশু শ্রেণি", text: "খেলা, গল্প, ছড়া ও আঁকার মাধ্যমে অক্ষর আর সংখ্যার সঙ্গে পরিচয়।", subjects: "বাংলা, ইংরেজি, সংখ্যা, চারুকলা" },
-    { name: "প্রাথমিক", range: "প্রথম থেকে পঞ্চম", text: "পড়া, লেখা ও গণিতের ভিত মজবুত করা এবং নিজে পড়ার অভ্যাস তৈরি।", subjects: "বাংলা, ইংরেজি, গণিত, বিজ্ঞান, সমাজ, ধর্ম" },
-    { name: "নিম্ন মাধ্যমিক", range: "ষষ্ঠ থেকে অষ্টম", text: "বিষয়ভিত্তিক শিক্ষক, হাতে-কলমে বিজ্ঞান এবং কম্পিউটারের ব্যবহার।", subjects: "মূল বিষয়, আইসিটি, কৃষি, চারু ও কারুকলা" },
-    { name: "মাধ্যমিক", range: "নবম ও দশম", text: "বিভাগভিত্তিক পাঠদান, নিয়মিত মডেল টেস্ট ও এসএসসি প্রস্তুতি।", subjects: "বিজ্ঞান, ব্যবসায় শিক্ষা, মানবিক" },
+    { name: "প্রাক-প্রাথমিক", range: "শিশু শ্রেণি", text: "খেলা, গল্প, ছড়া ও আঁকার মাধ্যমে অক্ষর আর সংখ্যার সঙ্গে পরিচয়।", subjects: "বাংলা, ইংরেজি, সংখ্যা, চারুকলা", classes: [{ name: "শিশু শ্রেণি", short: "শি" }] },
+    { name: "প্রাথমিক", range: "প্রথম থেকে পঞ্চম", text: "পড়া, লেখা ও গণিতের ভিত মজবুত করা এবং নিজে পড়ার অভ্যাস তৈরি।", subjects: "বাংলা, ইংরেজি, গণিত, বিজ্ঞান, সমাজ, ধর্ম", classes: [{ name: "প্রথম শ্রেণি", short: "১" }, { name: "দ্বিতীয় শ্রেণি", short: "২" }, { name: "তৃতীয় শ্রেণি", short: "৩" }, { name: "চতুর্থ শ্রেণি", short: "৪" }, { name: "পঞ্চম শ্রেণি", short: "৫" }] },
+    { name: "নিম্ন মাধ্যমিক", range: "ষষ্ঠ থেকে অষ্টম", text: "বিষয়ভিত্তিক শিক্ষক, হাতে-কলমে বিজ্ঞান এবং কম্পিউটারের ব্যবহার।", subjects: "মূল বিষয়, আইসিটি, কৃষি, চারু ও কারুকলা", classes: [{ name: "ষষ্ঠ শ্রেণি", short: "৬" }, { name: "সপ্তম শ্রেণি", short: "৭" }, { name: "অষ্টম শ্রেণি", short: "৮" }] },
+    { name: "মাধ্যমিক", range: "নবম ও দশম", text: "বিভাগভিত্তিক পাঠদান, নিয়মিত মডেল টেস্ট ও এসএসসি প্রস্তুতি।", subjects: "বিজ্ঞান, ব্যবসায় শিক্ষা, মানবিক", classes: [{ name: "নবম শ্রেণি", short: "৯" }, { name: "দশম শ্রেণি", short: "১০" }] },
   ],
   day: [
     { time: "৭:৪৫", title: "প্রাতঃসমাবেশ", text: "জাতীয় সংগীত, শপথ ও দিনের ঘোষণা" },
@@ -186,27 +201,42 @@ const demoSchool: School = {
     { time: "১:১৫", title: "সহায়তা ক্লাস ও ক্লাব", text: "বিতর্ক, আবৃত্তি, বিজ্ঞান ও ক্রীড়া" },
   ],
   facilities: [
-    { title: "বিজ্ঞানাগার", text: "ষষ্ঠ শ্রেণি থেকে নিয়মিত হাতে-কলমে পরীক্ষা।", image: "/demo/lab.jpg", alt: "বিজ্ঞানাগারের কাচের পাত্র" },
-    { title: "লাইব্রেরি", text: "পাঠ্যবইয়ের বাইরে গল্প, বিজ্ঞান ও ইতিহাসের বই, বাসায় নেওয়ার সুযোগসহ।", image: "/demo/library.jpg", alt: "লাইব্রেরির বইয়ের তাক" },
-    { title: "খেলাধুলা", text: "প্রতি সপ্তাহে শারীরিক শিক্ষা এবং বার্ষিক ক্রীড়া প্রতিযোগিতা।", image: "/demo/sports.jpg", alt: "দৌড়ের ট্র্যাকে প্রস্তুত দৌড়বিদ" },
+    { title: "বিজ্ঞানাগার", text: "ষষ্ঠ শ্রেণি থেকে নিয়মিত হাতে-কলমে পরীক্ষা।", image: "/demo/bd-lab.svg", alt: "বিজ্ঞানাগারে শিক্ষকের সঙ্গে পরীক্ষা করছে শিক্ষার্থীরা" },
+    { title: "লাইব্রেরি", text: "পাঠ্যবইয়ের বাইরে গল্প, বিজ্ঞান ও ইতিহাসের বই, বাসায় নেওয়ার সুযোগসহ।", image: "/demo/bd-library.svg", alt: "পাঠাগারে টেবিলে বসে বই পড়ছে শিক্ষার্থীরা" },
+    { title: "খেলাধুলা", text: "প্রতি সপ্তাহে শারীরিক শিক্ষা এবং বার্ষিক ক্রীড়া প্রতিযোগিতা।", image: "/demo/bd-sports.svg", alt: "বার্ষিক ক্রীড়া প্রতিযোগিতায় দৌড়" },
+    { title: "কম্পিউটার ল্যাব", text: "আইসিটি ক্লাসে প্রত্যেকে নিজে বসে শেখে।", image: "/demo/bd-computer.svg", alt: "কম্পিউটার ল্যাবে সারি করে বসা শিক্ষার্থীরা" },
   ],
   clubs: [
-    { name: "বিতর্ক ক্লাব", when: "রবিবার, ছুটির পর" },
-    { name: "বিজ্ঞান ক্লাব", when: "সোমবার, ছুটির পর" },
-    { name: "আবৃত্তি ও সংগীত", when: "মঙ্গলবার, ছুটির পর" },
-    { name: "চিত্রাঙ্কন", when: "বুধবার, ছুটির পর" },
+    { name: "বিতর্ক ক্লাব", when: "রবিবার, ছুটির পর", icon: "debate" },
+    { name: "বিজ্ঞান ক্লাব", when: "সোমবার, ছুটির পর", icon: "science" },
+    { name: "আবৃত্তি ও সংগীত", when: "মঙ্গলবার, ছুটির পর", icon: "music" },
+    { name: "চিত্রাঙ্কন", when: "বুধবার, ছুটির পর", icon: "art" },
+  ],
+  year: [
+    { month: "জানুয়ারি", title: "নতুন বই ও ক্লাস শুরু" },
+    { month: "ফেব্রুয়ারি", title: "বার্ষিক ক্রীড়া ও একুশে" },
+    { month: "মার্চ", title: "স্বাধীনতা দিবস" },
+    { month: "এপ্রিল", title: "পহেলা বৈশাখের মেলা" },
+    { month: "মে", title: "রবীন্দ্র ও নজরুল জয়ন্তী" },
+    { month: "জুন", title: "অর্ধবার্ষিক পরীক্ষা", exam: true },
+    { month: "জুলাই", title: "বৃক্ষরোপণ সপ্তাহ" },
+    { month: "আগস্ট", title: "বিজ্ঞান মেলা" },
+    { month: "সেপ্টেম্বর", title: "আন্তঃশ্রেণি বিতর্ক" },
+    { month: "অক্টোবর", title: "শিক্ষক দিবস" },
+    { month: "নভেম্বর", title: "বার্ষিক পরীক্ষা", exam: true },
+    { month: "ডিসেম্বর", title: "বিজয় দিবস ও ফল প্রকাশ" },
   ],
   gallery: [
-    { image: "/demo/lesson.jpg", caption: "ক্লাস চলছে" },
-    { image: "/demo/drawing.jpg", caption: "ছোটদের আঁকার ক্লাস" },
-    { image: "/demo/classroom.jpg", caption: "আমাদের শ্রেণিকক্ষ" },
-    { image: "/demo/campus.jpg", caption: "স্কুল ভবন ও মাঠ" },
-    { image: "/demo/library.jpg", caption: "লাইব্রেরি" },
+    { image: "/demo/bd-campus.svg", caption: "সকালের সমাবেশ" },
+    { image: "/demo/bd-shaheed-minar.svg", caption: "একুশের সকালে শহীদ মিনারে" },
+    { image: "/demo/bd-classroom.svg", caption: "আমাদের শ্রেণিকক্ষ" },
+    { image: "/demo/bd-sports.svg", caption: "বার্ষিক ক্রীড়া" },
+    { image: "/demo/bd-library.svg", caption: "লাইব্রেরি" },
   ],
   events: [
-    { day: "৪", month: "ফেব্রুয়ারি ২০২৭", title: "বার্ষিক ক্রীড়া প্রতিযোগিতা", text: "সকাল ৯টা থেকে স্কুল মাঠে। অভিভাবকেরা আমন্ত্রিত।" },
-    { day: "২১", month: "ফেব্রুয়ারি ২০২৭", title: "আন্তর্জাতিক মাতৃভাষা দিবস", text: "প্রভাতফেরি, আবৃত্তি ও দেয়ালিকা প্রকাশ।" },
-    { day: "২৬", month: "মার্চ ২০২৭", title: "স্বাধীনতা দিবস", text: "কুচকাওয়াজ ও সাংস্কৃতিক অনুষ্ঠান।" },
+    { day: "৪", month: "ফেব্রুয়ারি ২০২৭", title: "বার্ষিক ক্রীড়া প্রতিযোগিতা", text: "সকাল ৯টা থেকে স্কুল মাঠে। অভিভাবকেরা আমন্ত্রিত।", image: "/demo/bd-sports.svg" },
+    { day: "২১", month: "ফেব্রুয়ারি ২০২৭", title: "আন্তর্জাতিক মাতৃভাষা দিবস", text: "প্রভাতফেরি, আবৃত্তি ও দেয়ালিকা প্রকাশ।", image: "/demo/bd-shaheed-minar.svg" },
+    { day: "২৬", month: "মার্চ ২০২৭", title: "স্বাধীনতা দিবস", text: "কুচকাওয়াজ ও সাংস্কৃতিক অনুষ্ঠান।", image: "/demo/bd-smriti-soudho.svg" },
   ],
   faq: [
     { q: "ভর্তির জন্য কী কী কাগজ লাগবে?", a: "জন্ম নিবন্ধনের কপি, শিক্ষার্থীর দুই কপি পাসপোর্ট সাইজ ছবি, অভিভাবকের জাতীয় পরিচয়পত্রের কপি এবং আগের স্কুলের ছাড়পত্র (যদি থাকে)।" },
@@ -260,7 +290,10 @@ const demoKindergarten: School = {
   hero: {
     title: "হাসতে হাসতে শেখার প্রথম স্কুল",
     text: "৩ থেকে ৬ বছরের শিশুদের জন্য নিরাপদ, আনন্দময় একটি জায়গা। খেলা, গল্প, গান আর রঙের মধ্য দিয়ে শেখা।",
-    image: "/demo/kg-letters.jpg",
+    image: "/demo/bd-kg.svg",
+    share: "/demo/bd-kg.jpg",
+    scene: true,
+    imageAlt: "রংধনুর নিচে রঙিন কিন্ডারগার্টেন ভবন, সামনে শিশুরা ও শিক্ষক",
   },
   admission: {
     open: true,
@@ -310,8 +343,8 @@ const demoKindergarten: School = {
       "পরীক্ষার চাপ নেই। শিক্ষক প্রতিদিন শিশুর কথা বলা, মেলামেশা ও নতুন দক্ষতা লক্ষ্য করেন এবং অভিভাবককে জানান।",
     ],
     points: ["প্রতি ক্লাসে একজন শিক্ষক ও একজন সহকারী", "অনুমোদিত অভিভাবক ছাড়া কারও হাতে শিশুকে দেওয়া হয় না", "প্রতি মাসে শিশুর অগ্রগতি নিয়ে আলাপ"],
-    image: "/demo/kg-reading.jpg",
-    imageAlt: "শিক্ষকের সঙ্গে বই পড়ছে একটি শিশু",
+    image: "/demo/bd-kg-story.svg",
+    imageAlt: "নকশিকাঁথায় গোল হয়ে বসে শিক্ষকের কাছে গল্প শুনছে শিশুরা",
   },
   head: {
     title: "অধ্যক্ষের কথা",
@@ -334,9 +367,9 @@ const demoKindergarten: School = {
     { time: "১১:৩০", title: "ছুটি", text: "অভিভাবকের হাতে তুলে দেওয়া" },
   ],
   facilities: [
-    { title: "আঁকার ঘর", text: "রং, কাগজ, মাটি দিয়ে নিজের মতো করে বানানো।", image: "/demo/kg-art.jpg", alt: "রং ও মার্কার দিয়ে আঁকছে শিশু" },
-    { title: "খেলার ঘর", text: "বয়স অনুযায়ী বাছাই করা নিরাপদ খেলনা।", image: "/demo/kg-play.jpg", alt: "খেলনা ক্যামেরা হাতে একটি শিশু" },
-    { title: "ব্লক কর্নার", text: "গড়তে গড়তে আকার, রং ও গণনা শেখা।", image: "/demo/kg-blocks.jpg", alt: "নানা রঙের খেলনা ব্লক" },
+    { title: "আঁকার ঘর", text: "রং, কাগজ, মাটি দিয়ে নিজের মতো করে বানানো।", image: "/demo/bd-kg-art.svg", alt: "টেবিলে রং নিয়ে আঁকছে শিশুরা" },
+    { title: "খেলার মাঠ", text: "দোলনা, স্লাইড আর দৌড়ঝাঁপ, সব সময় শিক্ষকের চোখের সামনে।", image: "/demo/bd-kg-play.svg", alt: "দোলনা ও স্লাইডে খেলছে শিশুরা" },
+    { title: "ব্লক কর্নার", text: "গড়তে গড়তে আকার, রং ও গণনা শেখা।", image: "/demo/bd-kg-blocks.svg", alt: "অক্ষর লেখা ব্লক দিয়ে গড়ছে শিশুরা" },
   ],
   clubs: [
     { name: "ছড়া ও আবৃত্তি", when: "রবিবার" },
@@ -345,17 +378,25 @@ const demoKindergarten: School = {
     { name: "ছোট্ট মালি", when: "বৃহস্পতিবার" },
   ],
   gallery: [
-    { image: "/demo/kg-paint.jpg", caption: "রঙের দিন" },
-    { image: "/demo/drawing.jpg", caption: "সবাই মিলে আঁকা" },
-    { image: "/demo/kg-play.jpg", caption: "খেলার সময়" },
-    { image: "/demo/kg-reading.jpg", caption: "একসঙ্গে পড়া" },
-    { image: "/demo/kg-letters.jpg", caption: "অক্ষর নিয়ে খেলা" },
+    { image: "/demo/bd-kg-boishakh.svg", caption: "পহেলা বৈশাখ" },
+    { image: "/demo/bd-kg-story.svg", caption: "গল্পের আসর" },
+    { image: "/demo/bd-kg-art.svg", caption: "রঙের দিন" },
+    { image: "/demo/bd-kg-play.svg", caption: "খেলার সময়" },
+    { image: "/demo/bd-kg-blocks.svg", caption: "অক্ষর নিয়ে খেলা" },
   ],
   events: [
-    { day: "২১", month: "জানুয়ারি ২০২৭", title: "রঙের দিন", text: "হাত দিয়ে রং করার আনন্দ, সকাল ৯টা থেকে।" },
-    { day: "১১", month: "ফেব্রুয়ারি ২০২৭", title: "ছোটদের খেলাধুলা", text: "শিশু ও অভিভাবকদের একসঙ্গে মজার দৌড়।" },
-    { day: "২১", month: "ফেব্রুয়ারি ২০২৭", title: "আন্তর্জাতিক মাতৃভাষা দিবস", text: "ছড়া, গান ও ফুল দেওয়া।" },
+    { day: "২১", month: "জানুয়ারি ২০২৭", title: "রঙের দিন", text: "হাত দিয়ে রং করার আনন্দ, সকাল ৯টা থেকে।", image: "/demo/bd-kg-art.svg" },
+    { day: "১১", month: "ফেব্রুয়ারি ২০২৭", title: "ছোটদের খেলাধুলা", text: "শিশু ও অভিভাবকদের একসঙ্গে মজার দৌড়।", image: "/demo/bd-kg-race.svg" },
+    { day: "২১", month: "ফেব্রুয়ারি ২০২৭", title: "আন্তর্জাতিক মাতৃভাষা দিবস", text: "ছড়া, গান ও ফুল দেওয়া।", image: "/demo/bd-shaheed-minar.svg" },
+    { day: "১৪", month: "এপ্রিল ২০২৭", title: "পহেলা বৈশাখ", text: "লাল-সাদা জামা, কাগজের মুখোশ আর বৈশাখের গান।", image: "/demo/bd-kg-boishakh.svg" },
   ],
+  care: [
+    { icon: "pickup", title: "চেনা মানুষের হাতেই ছুটি", text: "ভর্তির সময় যাঁদের নাম ও ছবি দেন, শিশুকে শুধু তাঁদের হাতেই দেওয়া হয়।" },
+    { icon: "staff", title: "সব সময় দুজন পাশে", text: "প্রতি ক্লাসে একজন শিক্ষক ও একজন সহকারী, শিশু সর্বোচ্চ ১৫ জন।" },
+    { icon: "food", title: "খাবারে সতর্কতা", text: "কোন শিশুর কিসে অ্যালার্জি, তা শিক্ষকের কাছে লেখা থাকে।" },
+    { icon: "talk", title: "নিয়মিত খবর", text: "শিশু কী শিখছে, কেমন আছে, প্রতি মাসে তা নিয়ে আপনার সঙ্গে আলাপ।" },
+  ],
+  bag: ["টিফিন ও পানির বোতল", "নাম লেখা বাড়তি এক সেট জামা", "রুমাল বা ছোট তোয়ালে", "শীতে সোয়েটার ও মোজা"],
   faq: [
     { q: "কত বছর বয়সে ভর্তি করা যায়?", a: "প্লে ক্লাসে ভর্তির জন্য শিশুর বয়স কমপক্ষে ৩ বছর হতে হবে।" },
     { q: "শিশু কাঁদলে কী করেন?", a: "প্রথম সপ্তাহে অভিভাবক কিছুক্ষণ পাশে থাকতে পারেন। শিক্ষক শিশুকে সময় দিয়ে ধীরে ধীরে অভ্যস্ত করেন।" },
@@ -408,8 +449,16 @@ const demoMadrasa: School = {
   hero: {
     title: "কুরআনের আলোয় গড়ে উঠুক আপনার সন্তান",
     text: "নূরানি থেকে হিফজ, ইবতেদায়ি থেকে দাখিল। দ্বীনি শিক্ষা আর সাধারণ শিক্ষা একসঙ্গে, যত্নশীল উস্তাদদের তত্ত্বাবধানে।",
-    image: "/demo/quran-gold.jpg",
+    image: "/demo/bd-madrasa.svg",
+    imageAlt: "ভোরের আলোয় মসজিদ ও মাদ্রাসা ভবন, সামনে শাপলা ফোটা পুকুর",
+    share: "/demo/bd-madrasa.jpg",
   },
+  official: [
+    { label: "ইআইআইএন (EIIN)", value: "০০০০০০" }, // a sample, like the phone numbers
+    { label: "শিক্ষা বোর্ড", value: "বাংলাদেশ মাদ্রাসা শিক্ষা বোর্ড" },
+    { label: "সর্বোচ্চ শ্রেণি", value: "দাখিল দশম" },
+    { label: "সাপ্তাহিক ছুটি", value: "শুক্রবার" },
+  ],
   verse: { arabic: "رَّبِّ زِدْنِي عِلْمًا", meaning: "হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।", source: "সুরা ত্ব-হা, আয়াত ১১৪" },
   hifz: {
     title: "হিফজ বিভাগ",
@@ -465,7 +514,7 @@ const demoMadrasa: School = {
       "পাশাপাশি বাংলা, ইংরেজি, গণিত ও বিজ্ঞান পড়ানো হয় নিয়মিত, যাতে সামনে উচ্চশিক্ষার সব পথ খোলা থাকে।",
     ],
     points: ["বালক ও বালিকাদের আলাদা শাখা", "আবাসিক ছাত্রদের জন্য সার্বক্ষণিক তত্ত্বাবধান", "অসচ্ছল ছাত্রদের জন্য লিল্লাহ বোর্ডিং"],
-    image: "/demo/quran-rehal.jpg",
+    image: "/demo/bd-rehal.svg",
     imageAlt: "কাঠের রেহালের ওপর কুরআন মাজিদ",
   },
   head: {
@@ -476,23 +525,23 @@ const demoMadrasa: School = {
   },
   levelsIntro: "কুরআন শিক্ষা থেকে দাখিল পর্যন্ত, বয়স ও যোগ্যতা অনুযায়ী চারটি বিভাগ।",
   levels: [
-    { name: "নূরানি ও নাজেরা", range: "শুরুর ধাপ", text: "শুদ্ধ উচ্চারণে আরবি পড়া শেখা এবং দেখে কুরআন তিলাওয়াত।", subjects: "হরফ, মাখরাজ, তাজভিদ, দোয়া, বাংলা, গণিত" },
-    { name: "হিফজ", range: "কুরআন মুখস্থ", text: "প্রতিদিনের সবক ও পুনরাবৃত্তির মাধ্যমে ৩০ পারা মুখস্থ করা।", subjects: "সবক, সবকী, আমুখতা, তাজভিদ" },
-    { name: "ইবতেদায়ি", range: "প্রথম থেকে পঞ্চম", text: "দ্বীনি শিক্ষার ভিতের সঙ্গে সাধারণ বিষয়ের শুরু।", subjects: "কুরআন, আকাইদ, আরবি, বাংলা, ইংরেজি, গণিত" },
-    { name: "দাখিল", range: "ষষ্ঠ থেকে দশম", text: "কুরআন, হাদিস ও ফিকহের পাশাপাশি বোর্ড পরীক্ষার প্রস্তুতি।", subjects: "কুরআন, হাদিস, ফিকহ, আরবি, সাধারণ বিষয়" },
+    { name: "নূরানি ও নাজেরা", range: "শুরুর ধাপ", text: "শুদ্ধ উচ্চারণে আরবি পড়া শেখা এবং দেখে কুরআন তিলাওয়াত।", subjects: "হরফ, মাখরাজ, তাজভিদ, দোয়া, বাংলা, গণিত", arabic: "ا ب ت" },
+    { name: "হিফজ", range: "কুরআন মুখস্থ", text: "প্রতিদিনের সবক ও পুনরাবৃত্তির মাধ্যমে ৩০ পারা মুখস্থ করা।", subjects: "সবক, সবকী, আমুখতা, তাজভিদ", arabic: "حفظ" },
+    { name: "ইবতেদায়ি", range: "প্রথম থেকে পঞ্চম", text: "দ্বীনি শিক্ষার ভিতের সঙ্গে সাধারণ বিষয়ের শুরু।", subjects: "কুরআন, আকাইদ, আরবি, বাংলা, ইংরেজি, গণিত", arabic: "ابتدائي" },
+    { name: "দাখিল", range: "ষষ্ঠ থেকে দশম", text: "কুরআন, হাদিস ও ফিকহের পাশাপাশি বোর্ড পরীক্ষার প্রস্তুতি।", subjects: "কুরআন, হাদিস, ফিকহ, আরবি, সাধারণ বিষয়", arabic: "داخل" },
   ],
   day: [
-    { time: "ফজরের পর", title: "সবক শোনানো", text: "হিফজ বিভাগের নতুন পড়া শোনা" },
-    { time: "৮:০০", title: "ক্লাস শুরু", text: "তিলাওয়াত ও দোয়া দিয়ে দিনের শুরু" },
-    { time: "১০:১৫", title: "নাশতার বিরতি", text: "উস্তাদের তত্ত্বাবধানে" },
-    { time: "১:০০", title: "যোহর ও খাবার", text: "জামাতে নামাজ, তারপর দুপুরের খাবার" },
-    { time: "আসরের পর", title: "খেলাধুলা", text: "আবাসিক ছাত্রদের মাঠে সময়" },
-    { time: "মাগরিবের পর", title: "পড়া তৈরি", text: "আমুখতা ও পরের দিনের সবক" },
+    { time: "ফজরের পর", title: "সবক শোনানো", text: "হিফজ বিভাগের নতুন পড়া শোনা", hour: 5.8 },
+    { time: "৮:০০", title: "ক্লাস শুরু", text: "তিলাওয়াত ও দোয়া দিয়ে দিনের শুরু", hour: 8 },
+    { time: "১০:১৫", title: "নাশতার বিরতি", text: "উস্তাদের তত্ত্বাবধানে", hour: 10.25 },
+    { time: "১:০০", title: "যোহর ও খাবার", text: "জামাতে নামাজ, তারপর দুপুরের খাবার", hour: 13 },
+    { time: "আসরের পর", title: "খেলাধুলা", text: "আবাসিক ছাত্রদের মাঠে সময়", hour: 16 },
+    { time: "মাগরিবের পর", title: "পড়া তৈরি", text: "আমুখতা ও পরের দিনের সবক", hour: 18.5 },
   ],
   facilities: [
-    { title: "হিফজখানা", text: "নিরিবিলি পরিবেশে ছোট দলে বসে পড়া ও শোনানো।", image: "/demo/quran-open.jpg", alt: "খোলা কুরআন মাজিদের পাতা" },
-    { title: "কুতুবখানা", text: "তাফসির, হাদিস ও সাধারণ জ্ঞানের বই পড়ার সুযোগ।", image: "/demo/library.jpg", alt: "লাইব্রেরির বইয়ের তাক" },
-    { title: "বিজ্ঞানাগার", text: "দাখিল শ্রেণির জন্য হাতে-কলমে বিজ্ঞান শেখা।", image: "/demo/lab.jpg", alt: "বিজ্ঞানাগারের কাচের পাত্র" },
+    { title: "হিফজখানা", text: "নিরিবিলি পরিবেশে ছোট দলে বসে পড়া ও শোনানো।", image: "/demo/bd-hifzkhana.svg", alt: "হিফজখানায় সারি করে রাখা রেহাল ও কুরআন মাজিদ" },
+    { title: "কুতুবখানা", text: "তাফসির, হাদিস ও সাধারণ জ্ঞানের বই পড়ার সুযোগ।", image: "/demo/bd-kutubkhana.svg", alt: "কুতুবখানার বইয়ের তাক, জানালায় মসজিদের গম্বুজ" },
+    { title: "বিজ্ঞানাগার", text: "দাখিল শ্রেণির জন্য হাতে-কলমে বিজ্ঞান শেখা।", image: "/demo/bd-madrasa-lab.svg", alt: "বিজ্ঞানাগারে মাইক্রোস্কোপ ও কাচের পাত্র" },
   ],
   clubs: [
     { name: "কিরাত ও তাজভিদ", when: "শনিবার, আসরের পর" },
@@ -501,17 +550,24 @@ const demoMadrasa: School = {
     { name: "ক্যালিগ্রাফি", when: "বৃহস্পতিবার, আসরের পর" },
   ],
   gallery: [
+    { image: "/demo/bd-madrasa-campus.svg", caption: "মাদ্রাসা প্রাঙ্গণ" },
     { image: "/demo/quran-pages.jpg", caption: "কুরআন তিলাওয়াত" },
+    { image: "/demo/bd-hifzkhana.svg", caption: "হিফজখানা" },
     { image: "/demo/quran-open.jpg", caption: "হিফজের সবক" },
-    { image: "/demo/classroom.jpg", caption: "শ্রেণিকক্ষ" },
     { image: "/demo/quran-blue.jpg", caption: "পুরস্কারের কুরআন" },
-    { image: "/demo/library.jpg", caption: "কুতুবখানা" },
   ],
   events: [
-    { day: "২১", month: "জানুয়ারি ২০২৭", title: "হিফজ প্রতিযোগিতা", text: "৫, ১০ ও ৩০ পারা গ্রুপে, সকাল ৯টা থেকে।" },
-    { day: "২৮", month: "জানুয়ারি ২০২৭", title: "বার্ষিক মাহফিল ও পাগড়ি প্রদান", text: "হিফজ শেষ করা ছাত্রদের সম্মাননা।" },
-    { day: "২৬", month: "মার্চ ২০২৭", title: "স্বাধীনতা দিবস", text: "আলোচনা, দোয়া ও রচনা প্রতিযোগিতা।" },
+    { day: "২১", month: "জানুয়ারি ২০২৭", title: "হিফজ প্রতিযোগিতা", text: "৫, ১০ ও ৩০ পারা গ্রুপে, সকাল ৯টা থেকে।", image: "/demo/bd-hifz-contest.svg" },
+    { day: "২৮", month: "জানুয়ারি ২০২৭", title: "বার্ষিক মাহফিল ও পাগড়ি প্রদান", text: "হিফজ শেষ করা ছাত্রদের সম্মাননা।", image: "/demo/bd-mahfil.svg" },
+    { day: "২৬", month: "মার্চ ২০২৭", title: "স্বাধীনতা দিবস", text: "আলোচনা, দোয়া ও রচনা প্রতিযোগিতা।", image: "/demo/bd-smriti-soudho-plain.svg" },
   ],
+  care: [
+    { icon: "bed", title: "থাকার জায়গা", text: "প্রত্যেকের নিজের বিছানা ও তালা দেওয়া ট্রাংক রাখার জায়গা। বালক ও বালিকাদের ভবন আলাদা।" },
+    { icon: "food", title: "তিন বেলা খাবার", text: "মাদ্রাসার রান্নাঘরেই রান্না হয়। সপ্তাহের খাবারের তালিকা আগেই জানানো হয়।" },
+    { icon: "staff", title: "দিনরাত তত্ত্বাবধান", text: "আবাসিক উস্তাদ ছাত্রদের সঙ্গেই থাকেন। অসুস্থ হলে অভিভাবককে সঙ্গে সঙ্গে ফোন করা হয়।" },
+    { icon: "talk", title: "বাড়ির সঙ্গে যোগাযোগ", text: "শুক্রবার আসরের পর অভিভাবক দেখা করতে পারেন। ফোনে কথা বলার সময়ও ঠিক করা আছে।" },
+  ],
+  bag: ["নাম লেখা কম্বল ও বালিশ", "দুই সেট পাঞ্জাবি-পায়জামা ও টুপি", "রেহাল ও নিজের কুরআন মাজিদ", "প্লেট, গ্লাস ও মগ", "শীতের গরম কাপড়"],
   faq: [
     { q: "হিফজ শেষ করতে কত দিন লাগে?", a: "ছাত্রের বয়স, মনোযোগ ও আগের পড়ার ওপর নির্ভর করে। ভর্তির সময় তিলাওয়াত শুনে উস্তাদ একটি ধারণা দেবেন।" },
     { q: "হিফজের সঙ্গে সাধারণ পড়া চলবে?", a: "হ্যাঁ, হিফজ বিভাগেও বাংলা, ইংরেজি ও গণিতের ক্লাস থাকে, যাতে পরে নিয়মিত শ্রেণিতে যোগ দিতে পারে।" },

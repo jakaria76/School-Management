@@ -3,6 +3,14 @@
 import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 import { useT } from "@/lib/i18n/provider";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+
+const field = "h-12 border-input bg-white text-base md:text-base";
 
 // Until the database exists, the form opens a ready-written email to the school.
 export function AdmissionForm({ classes, campuses, email, phone, schoolName }: { classes: string[]; campuses: string[]; email: string; phone: string; schoolName: string }) {
@@ -25,50 +33,50 @@ export function AdmissionForm({ classes, campuses, email, phone, schoolName }: {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-md bg-white p-6 text-ink sm:p-8">
+    <Card asChild className="block p-6 sm:p-8"><form onSubmit={submit}>
       <h3 className="text-2xl font-bold text-brand">{t("ভর্তির আবেদন")}</h3>
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <label className="font-medium">
+        <Label className="flex-col items-stretch gap-1.5 text-base leading-normal font-medium">
           {t("শিক্ষার্থীর নাম")}
-          <input name="student" required className="field" />
-        </label>
-        <label className="font-medium">
+          <Input name="student" required className={field} />
+        </Label>
+        <Label className="flex-col items-stretch gap-1.5 text-base leading-normal font-medium">
           {t("যে শ্রেণিতে ভর্তি হবে")}
-          <select name="class" required defaultValue="" className="field">
-            <option value="" disabled>{t("শ্রেণি বাছাই করুন")}</option>
-            {classes.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        </label>
+          <NativeSelect name="class" required defaultValue="" className={field}>
+            <NativeSelectOption value="" disabled>{t("শ্রেণি বাছাই করুন")}</NativeSelectOption>
+            {classes.map((c) => <NativeSelectOption key={c} value={c}>{c}</NativeSelectOption>)}
+          </NativeSelect>
+        </Label>
         {campuses.length > 1 && (
-          <label className="font-medium sm:col-span-2">
+          <Label className="flex-col items-stretch gap-1.5 text-base leading-normal font-medium sm:col-span-2">
             {t("যে ব্রাঞ্চে ভর্তি হবে")}
-            <select name="campus" required defaultValue="" className="field">
-              <option value="" disabled>{t("ব্রাঞ্চ বাছাই করুন")}</option>
-              {campuses.map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
+            <NativeSelect name="campus" required defaultValue="" className={field}>
+              <NativeSelectOption value="" disabled>{t("ব্রাঞ্চ বাছাই করুন")}</NativeSelectOption>
+              {campuses.map((c) => <NativeSelectOption key={c} value={c}>{c}</NativeSelectOption>)}
+            </NativeSelect>
+          </Label>
         )}
-        <label className="font-medium">
+        <Label className="flex-col items-stretch gap-1.5 text-base leading-normal font-medium">
           {t("অভিভাবকের নাম")}
-          <input name="guardian" required autoComplete="name" className="field" />
-        </label>
-        <label className="font-medium">
+          <Input name="guardian" required autoComplete="name" className={field} />
+        </Label>
+        <Label className="flex-col items-stretch gap-1.5 text-base leading-normal font-medium">
           {t("মোবাইল নম্বর")}
-          <input name="mobile" type="tel" required autoComplete="tel" pattern="[0-9০-৯+ \-]{11,17}" title={t("১১ সংখ্যার মোবাইল নম্বর লিখুন")} placeholder="01XXXXXXXXX" className="field" />
-        </label>
-        <label className="font-medium sm:col-span-2">
+          <Input name="mobile" type="tel" required autoComplete="tel" pattern="[0-9০-৯+ \-]{11,17}" title={t("১১ সংখ্যার মোবাইল নম্বর লিখুন")} placeholder="01XXXXXXXXX" className={field} />
+        </Label>
+        <Label className="flex-col items-stretch gap-1.5 text-base leading-normal font-medium sm:col-span-2">
           {t("কিছু জানাতে চাইলে (ঐচ্ছিক)")}
-          <textarea name="message" rows={3} className="field py-2.5" />
-        </label>
+          <Textarea name="message" rows={3} className="min-h-24 border-input bg-white text-base md:text-base" />
+        </Label>
       </div>
-      <button type="submit" className="btn btn-brand mt-6 w-full">
-        <Send size={18} aria-hidden /> {t("ইমেইলে আবেদন পাঠান")}
-      </button>
+      <Button type="submit" size="xl" className="mt-6 w-full">
+        <Send aria-hidden /> {t("ইমেইলে আবেদন পাঠান")}
+      </Button>
       <p role="status" className="mt-3 text-sm text-muted">
         {t(opened
           ? `আপনার ইমেইল অ্যাপে আবেদনটি লেখা আছে, সেখান থেকে পাঠিয়ে দিন। অ্যাপ না খুললে ফোন করুন: ${phone}`
           : "বোতামে চাপ দিলে আপনার ইমেইল অ্যাপ খুলবে।")}
       </p>
-    </form>
+    </form></Card>
   );
 }

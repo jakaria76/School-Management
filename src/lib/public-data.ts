@@ -1,4 +1,4 @@
-import { FEATURES, featuresOf, studentsIn, TYPES, type AdminData, type Feature, type InstitutionType } from "@/lib/admin/data";
+import { studentsIn, TYPES, type AdminData, type InstitutionType } from "@/lib/admin/data";
 import { getSchool } from "@/lib/schools";
 import { KINDS, LISTED_STATUSES, type PublicData } from "@/lib/site";
 
@@ -13,7 +13,6 @@ const COLORS: Record<InstitutionType, { brand: string; accent: string }> = {
 
 /** The part of the admin records that the public website may show. */
 export function publicData(data: AdminData): PublicData {
-  const common = featuresOf();
   return {
     institutions: data.institutions
       .filter((i) => LISTED_STATUSES.includes(i.status))
@@ -26,7 +25,5 @@ export function publicData(data: AdminData): PublicData {
           branches: open.map((c) => c.name), students: studentsIn({ ...i, campuses: open }), website: !!school, theme: { brand, accent },
         };
       }),
-    plans: data.plans.map(({ id, name, price, studentLimit, features }) => ({ id, name, price, studentLimit, features })),
-    features: (Object.keys(FEATURES) as Feature[]).map((id) => ({ id, label: FEATURES[id], madrasaOnly: !common.includes(id) })),
   };
 }
